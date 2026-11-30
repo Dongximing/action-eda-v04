@@ -1,0 +1,142 @@
+{
+  "id": "u111",
+  "family": "pick_heat_then_place_in_recep",
+  "game": "pick_heat_then_place_in_recep-Mug-None-CoffeeMachine-10/trial_T20190907_171850_960211/game.tw-pddl",
+  "task": "heat some mug and put it in coffeemachine.",
+  "arm": "react_dep_generic_t1536",
+  "won": true,
+  "steps": 8,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1."
+    },
+    {
+      "id": "r1",
+      "action": "open fridge 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r2",
+      "action": "go to countertop 1",
+      "observation": "You arrive at countertop 1. On the countertop 1, you see a bowl 1, a glassbottle 1, a mug 2, and a papertowelroll 1."
+    },
+    {
+      "id": "r3",
+      "action": "take mug 2 from countertop 1",
+      "observation": "You pick up the mug 2 from the countertop 1."
+    },
+    {
+      "id": "r4",
+      "action": "go to microwave 1",
+      "observation": "You arrive at microwave 1. The microwave 1 is closed."
+    },
+    {
+      "id": "r5",
+      "action": "open microwave 1",
+      "observation": "You open the microwave 1. The microwave 1 is open. In it, you see a egg 1, and a potato 1."
+    },
+    {
+      "id": "r6",
+      "action": "heat mug 2 with microwave 1",
+      "observation": "You heat the mug 2 using the microwave 1."
+    },
+    {
+      "id": "r7",
+      "action": "go to coffeemachine 1",
+      "observation": "You arrive at coffeemachine 1. On the coffeemachine 1, you see nothing."
+    },
+    {
+      "id": "r8",
+      "action": "move mug 2 to coffeemachine 1",
+      "observation": "You move the mug 2 to the coffeemachine 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: The task is to heat a mug and put it in the coffeemachine. First, I need to locate a mug. Mugs are commonly found in the fridge, on countertops, or in cabinets. I will start by checking the fridge 1 to see if there is a mug inside.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: The action \"open fridge 1\" resulted in \"Nothing happens\", which might mean the fridge is already open or the action description is slightly off for the current state. However, looking at the available actions, there isn't a \"close\" action if it's already open, but usually, if an object isn't found, I should check other locations. Let's try to find a mug on the countertops first, as they are common places for mugs. I will check countertop 1.\nAction: go to countertop 1",
+      "action": "go to countertop 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I found a mug 2 on countertop 1. The next step is to take the mug so I can heat it.\nAction: take mug 2 from countertop 1",
+      "action": "take mug 2 from countertop 1"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I have successfully picked up the mug 2. The next step in the task is to heat the mug. Looking at the available actions, I can use the \"heat obj with recep\" action. The available receptacles that can heat objects are typically the microwave or stoveburner. Since the task is to heat a mug, using the microwave 1 is a logical choice. I need to go to the microwave first.\nAction: go to microwave 1",
+      "action": "go to microwave 1"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I am at the microwave 1, which is closed. I have the mug 2 in hand. To heat the mug, I need to open the microwave first, then heat the mug inside it.\nAction: open microwave 1",
+      "action": "open microwave 1"
+    },
+    {
+      "step": 5,
+      "output": "Thought: I have opened the microwave 1 and can see its contents. I have the mug 2 in hand. The next step is to heat the mug. Since the microwave is open and I am holding the mug, I can proceed to heat the mug using the microwave.\nAction: heat mug 2 with microwave 1",
+      "action": "heat mug 2 with microwave 1"
+    },
+    {
+      "step": 6,
+      "output": "Thought: I have successfully heated the mug 2 using the microwave 1. The next step in the task is to put the heated mug into the coffeemachine 1. I need to go to the coffeemachine first.\nAction: go to coffeemachine 1",
+      "action": "go to coffeemachine 1"
+    },
+    {
+      "step": 7,
+      "output": "Thought: I have arrived at the coffeemachine 1 and the mug 2 is currently in my hand (implied from previous steps). The task requires putting the heated mug into the coffeemachine. Since the coffeemachine is empty and I am holding the mug, I should perform the action to put the mug in/on the coffeemachine.\nAction: put mug 2 in/on coffeemachine 1",
+      "action": "move mug 2 to coffeemachine 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {},
+    "blocked": {},
+    "events": [
+      {
+        "step": 1,
+        "type": "failure",
+        "what": "step 1 \"open fridge 1\" had no effect: the reply mentions none of fridge 1.",
+        "candidates": [],
+        "culprit": null
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": []
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 8,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 9.9
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": []
+  }
+}

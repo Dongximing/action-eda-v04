@@ -64,11 +64,18 @@ def bid(key) -> str:
 
 
 class DepGraph:
-    def __init__(self, task: str, opening: str, hops: int | None = 1):
+    def __init__(self, task: str, opening: str, hops: int | None = 1, off=frozenset()):
         """hops: how far the culprit search walks back through the graph (1 = the beliefs of the failed command
-        only, as in the first runs; None = no limit)."""
+        only, as in the first runs; None = no limit).
+        off: parts switched off, for ablations:
+          "name"        no name comparison: "X is the task's object" always counts as supported
+          "done"        no "heated/cooled/cleaned before it goes into the goal" dependency
+          "completion"  no "the task should be finished now" check
+          "assumptions" state reminders only: no assumption is checked, blamed or ruled out (names and tools count
+                        as supported, no graph walk to a root); location, hands, open/closed, done and completion stay"""
         self.task = task
         self.hops = hops
+        self.off = frozenset(off)
         # the graph: nodes (actions, game replies, beliefs, the task text) and typed edges
         #   action -got-> reply                 the reply the command got
         #   action -needs-> belief              a precondition of the command
@@ -96,6 +103,12 @@ class DepGraph:
         self.events: list = []               # what the controller decided, per step (for the logs)
         self.last = None                     # the culprit of the latest after() call
         self.formed_at: dict = {}            # ruled-out belief -> the step it was formed at
+        self.failed_at: dict = {}            # step -> the command had no effect (from read())
+        self._cmd_at: dict = {}              # step -> the command the environment ran
+        self.retract = False                 # restore a ruled-out belief when another suspect of its failure falls
+        self.object_first = False            # blame an object assumption before a tool assumption
+        self.contexts: dict = {}             # ruled-out belief -> the other assumptions its failure relied on
+        self.backed_then: dict = {}          # ruled-out belief -> those of them that were backed at that moment
 
     # ----------------------------------------------------------------- the graph
     def _node(self, nid: str, **attrs) -> str:
@@ -124,8 +137,51 @@ class DepGraph:
     # ----------------------------------------------------------------- state from feedback
     def update(self, step: int, action: str, obs: str) -> None:
         """Record step `step`: the command the environment ran and its feedback (state and graph)."""
-        a, o = norm(action), " ".join((obs or "").lower().split())
-        an = self._node(f"a{step}", type="action", step=step, command=action, failed=o.startswith("nothing happens"))
+        self.apply(step, action, obs, self.read(step, action, obs))
+
+    def read(self, step: int, action: str, obs: str) -> dict:
+        """What the feedback of one record says (ALFWorld's reply formats; JevGraph asks a decision model instead):
+        failed, arrived (+ whether that place is said to be closed/open), opened (+ what it holds), closed, the
+        items listed at the current place, picked (object), dropped (object, place), transformed (verb, object, tool)."""
+        o = " ".join((obs or "").lower().split())
+        ev = {"failed": o.startswith("nothing happens"), "arrived": None, "arrived_closed": None, "opened": None,
+              "opened_items": [], "closed": None, "seen_here": [], "picked": None, "dropped": None, "transformed": None}
+        m = re.match(rf"you arrive at ({ENT})\.", o)
+        if m:
+            ev["arrived"] = m.group(1)
+            ev["arrived_closed"] = True if re.search(rf"the {re.escape(m.group(1))} is closed", o) else False if "is open" in o else None
+        m = re.match(rf"you open the ({ENT})", o)
+        if m:
+            ev["opened"] = m.group(1)
+            ev["opened_items"] = re.findall(rf"\b({ENT})\b", o.split("you see", 1)[-1] if "you see" in o else "")
+        m = re.match(rf"you close the ({ENT})", o)
+        if m:
+            ev["closed"] = m.group(1)
+        if "you see" in o and not o.startswith("you open"):
+            ev["seen_here"] = re.findall(rf"\b({ENT})\b", o.split("you see", 1)[1])
+        m = re.match(rf"you pick up the ({ENT}) from the ({ENT})", o)
+        if m:
+            ev["picked"] = m.group(1)
+        m = re.match(rf"you (?:move|put) the ({ENT}) (?:to|in|on|in/on) the ({ENT})", o)
+        if m:
+            ev["dropped"] = (m.group(1), m.group(2))
+        m = re.match(rf"you (heat|cool|clean) the ({ENT}) using the ({ENT})", o)
+        if m:
+            ev["transformed"] = (m.group(1), m.group(2), m.group(3))
+        return ev
+
+    def matches_task(self, x: str) -> bool:
+        """Evidence that object x is the one the task asks for (ALFWorld: its name is the task's object word)."""
+        return kind(x) == self.obj
+
+    def is_goal(self, place: str) -> bool:
+        return bool(self.goal) and kind(place) == self.goal
+
+    def apply(self, step: int, action: str, obs: str, ev: dict) -> None:
+        a = norm(action)
+        self.failed_at[step] = ev["failed"]
+        self._cmd_at[step] = action
+        an = self._node(f"a{step}", type="action", step=step, command=action, failed=ev["failed"])
         rn = self._node(f"r{step}", type="reply", step=step, text=(obs or "").strip())
         self._edge(an, "got", rn, step)
         for key in self.deps(action):
@@ -133,42 +189,38 @@ class DepGraph:
         mt = re.fullmatch(rf"take ({ENT}) from ({ENT})", a)
         if mt:
             self._edge(an, "relies_on", self._belief(("bind", mt.group(1)), step), step)
-        m = re.match(rf"you arrive at ({ENT})\.", o)
-        if m:
-            b = self._belief(("at", m.group(1)), step)
+        if ev["arrived"]:
+            b = self._belief(("at", ev["arrived"]), step)
             self._edge(an, "creates", b, step)
             self._edge(rn, "supports", b, step)
-            self.loc, self.loc_step = m.group(1), step
-            if re.search(rf"the {re.escape(self.loc)} is closed", o):
-                self.closed[self.loc] = (True, step)
-            elif "is open" in o:
-                self.closed[self.loc] = (False, step)
-        m = re.match(rf"you open the ({ENT})", o)
-        if m:
-            b = self._belief(("open", m.group(1)), step)
+            self.loc, self.loc_step = ev["arrived"], step
+            if ev["arrived_closed"] is not None:
+                self.closed[self.loc] = (ev["arrived_closed"], step)
+        if ev["opened"]:
+            b = self._belief(("open", ev["opened"]), step)
             self._edge(an, "creates", b, step)
             self._edge(rn, "supports", b, step)
-            self.closed[m.group(1)] = (False, step)
-            for it in re.findall(rf"\b({ENT})\b", o.split("you see", 1)[-1] if "you see" in o else ""):
-                self.where[it] = (m.group(1), step)
-        m = re.match(rf"you close the ({ENT})", o)
-        if m:
-            b = self._belief(("open", m.group(1)), step)
+            self.closed[ev["opened"]] = (False, step)
+            for it in ev["opened_items"]:
+                self.where[it] = (ev["opened"], step)
+        if ev["closed"]:
+            b = self._belief(("open", ev["closed"]), step)
             self._edge(an, "falsifies", b, step)
             self._edge(rn, "refutes", b, step)
-            self.closed[m.group(1)] = (True, step)
-        if "you see" in o and not o.startswith("you open"):
-            rec = self.loc
-            for it in re.findall(rf"\b({ENT})\b", o.split("you see", 1)[1]):
-                if rec:
-                    self.where[it] = (rec, step)
+            self.closed[ev["closed"]] = (True, step)
+        for it in ev["seen_here"]:
+            if self.loc:
+                self.where[it] = (self.loc, step)
+        if ev.get("seen_at"):
+            place, items = ev["seen_at"]
+            for it in items:
+                self.where[it] = (place, step)
         for it, (rec, s) in list(self.where.items()):   # evidence came back: a ruled-out "X is in R" is lifted
             if s == step:
                 self.ruled_out.pop(("in", it, rec), None)
                 self._edge(rn, "supports", self._belief(("in", it, rec), step), step)
-        m = re.match(rf"you pick up the ({ENT}) from the ({ENT})", o)
-        if m:
-            x = m.group(1)
+        if ev["picked"]:
+            x = ev["picked"]
             b = self._belief(("holding", x), step)
             self._edge(an, "creates", b, step)
             self._edge(rn, "supports", b, step)
@@ -178,36 +230,36 @@ class DepGraph:
                 self.bind.setdefault(x, step)
             bb = self._belief(("bind", x), self.bind.get(x, step))
             self._edge(an, "creates", bb, step)
-            if kind(x) == self.obj:
+            if self.matches_task(x):
                 self._edge("task", "supports", bb, step)
-            self.held, self.held_step, self.held_text = x, step, obs.strip()
+            self.held, self.held_step, self.held_text = x, step, (obs or "").strip()
             self.where.pop(x, None)
             self.bind.setdefault(x, step)
-        m = re.match(rf"you (?:move|put) the ({ENT}) (?:to|in|on|in/on) the ({ENT})", o)
-        if m:
-            b = self._belief(("holding", m.group(1)), step)
+        if ev["dropped"]:
+            x, r = ev["dropped"]
+            b = self._belief(("holding", x), step)
             self._edge(an, "falsifies", b, step)
             self._edge(rn, "refutes", b, step)
             e = self._belief(("empty",), step)
             self._edge(an, "creates", e, step)
             self._edge(rn, "supports", e, step)
-            i = self._belief(("in", m.group(1), m.group(2)), step)
+            i = self._belief(("in", x, r), step)
             self._edge(an, "creates", i, step)
             self._edge(rn, "supports", i, step)
             self.held, self.held_step = None, step
-            self.last_drop[m.group(1)] = (step, obs.strip())
-            self.where[m.group(1)] = (m.group(2), step)
-            if self.goal and kind(m.group(2)) == self.goal:
-                self.goal_placed.append(m.group(1))
-        m = re.match(rf"you (heat|cool|clean) the ({ENT}) using the ({ENT})", o)
-        if m:
-            d = self._belief(("done", m.group(1), m.group(2)), step)
+            self.last_drop[x] = (step, (obs or "").strip())
+            self.where[x] = (r, step)
+            if self.is_goal(r):
+                self.goal_placed.append(x)
+        if ev["transformed"]:
+            v, x, t = ev["transformed"]
+            d = self._belief(("done", v, x), step)
             self._edge(an, "creates", d, step)
             self._edge(rn, "supports", d, step)
-            self._edge(rn, "supports", self._belief(("can", m.group(1), kind(m.group(3))), step), step)
-            self.done.setdefault(m.group(2), {})[m.group(1)] = step
-            self.can[(m.group(1), kind(m.group(3)))] = step
-            self.ruled_out.pop(("can", m.group(1), kind(m.group(3))), None)
+            self._edge(rn, "supports", self._belief(("can", v, kind(t)), step), step)
+            self.done.setdefault(x, {})[v] = step
+            self.can[(v, kind(t))] = step
+            self.ruled_out.pop(("can", v, kind(t)), None)
 
     # ----------------------------------------------------------------- beliefs
     def text(self, key) -> str:
@@ -255,7 +307,7 @@ class DepGraph:
             return "supported", c[1] if c else 0, ""
         if k == "bind":
             s = self.bind.get(key[1], step)
-            if kind(key[1]) == self.obj:
+            if self.matches_task(key[1]) or self.off & {"name", "assumptions"}:
                 return "supported", s, ""
             return "unsupported", s, f'the task names "{self.obj}"; you took {key[1]} at step {s}, and no feedback says it is a {self.obj}'
         if k == "done":
@@ -264,8 +316,8 @@ class DepGraph:
                 return "supported", s, ""
             return "refuted", step, f'no feedback said "You {key[1]} the {key[2]}"'
         if k == "can":
-            if key[1:] in self.can:
-                return "supported", self.can[key[1:]], ""
+            if key[1:] in self.can or "assumptions" in self.off:
+                return "supported", self.can.get(key[1:], step), ""
             s = self.can_first.setdefault(key[1:], step)
             return "unsupported", s, f"no {key[2]} has worked for {key[1]} yet"
         raise ValueError(key)
@@ -279,9 +331,9 @@ class DepGraph:
         if m:
             x, r = m.group(1), m.group(2)
             out = [("holding", x), ("at", r), ("open", r)]
-            if self.goal and kind(r) == self.goal:
+            if self.is_goal(r):
                 out.append(("bind", x))
-                if self.verb:
+                if self.verb and "done" not in self.off:
                     out.append(("done", self.verb, x))
             return out
         m = re.fullmatch(rf"(?:open|close) ({ENT})", c)
@@ -298,12 +350,14 @@ class DepGraph:
     def completion_deps(self, step: int, action: str, obs: str) -> list:
         """Dependencies of 'the task is now finished' when this step should have finished it (game goes on)."""
         a, o = norm(action), (obs or "").lower()
+        if "completion" in self.off:
+            return []
         m = re.fullmatch(rf"move ({ENT}) to ({ENT})", a)
-        if m and o.startswith("you move") and self.goal and kind(m.group(2)) == self.goal:
+        if m and not self.failed_at.get(step, not o.startswith("you move")) and self.is_goal(m.group(2)):
             if self.two and len(self.goal_placed) < 2:
                 return []
             out = [("bind", x) for x in self.goal_placed[-2 if self.two else -1:]]
-            if self.verb:
+            if self.verb and "done" not in self.off:
                 out.append(("done", self.verb, m.group(1)))
             return out
         if self.light and re.fullmatch(rf"use ({ENT})", a) and not o.startswith("nothing happens"):
@@ -378,6 +432,24 @@ class DepGraph:
         mt = re.fullmatch(rf"take ({ENT}) from ({ENT})", norm(command))
         if mt and self.hops != 1:      # graph mode: taking an object ruled out as the task's object is not run
             keys = keys + [("bind", mt.group(1))]
+        if self.retract:
+            for key in keys:
+                if self.level(key, step)[0] != "ruled_out":
+                    continue
+                other = next((k for k in keys if k != key and k in self.backed_then.get(key, ())
+                              and self.level(k, step)[0] == "unsupported"), None)   # lost its support since
+                if other:
+                    lv, s, why = self.level(other, step)
+                    restored = self._rule_out(other, step, why, s, {k for k in keys if k[0] in ASSUMPTIONS} - {other})
+                    note = (f'Not run: it relies on "{self.text(other)}", which no feedback supports: {why}. '
+                            f"That is now ruled out.{restored}")
+                    self.events.append({"step": step, "type": "culprit", "belief": self.text(other), "level": lv,
+                                        "formed": s, "ruled_out": True})
+                    instead = (f"move {other[1]} to {self.loc}" if other[0] == "bind" and self.held == other[1] and self.loc
+                               and not self.closed.get(self.loc, (False,))[0] else "look")
+                    self.events.append({"step": step, "type": "blocked", "command": command, "belief": self.text(other),
+                                        "level": "ruled_out", "instead": instead})
+                    return (None if instead == norm(command) else (instead, note))
         for key in keys:
             lv, s, why = self.level(key, step)
             if lv == "ruled_out":
@@ -394,15 +466,14 @@ class DepGraph:
             if lv == "refuted":
                 note = f'Not run: it needs "{self.text(key)}", but {why}.'
                 instead = "look"
-                if self.hops != 1:   # graph mode: walk back from the false fact to the assumption behind it
-                    roots = sorted([c for c in self.trace([key], step) if c[1] > 1 and c[2] == "unsupported"
-                                    and c[0][0] not in STATE], key=lambda c: (c[3], -c[1]))
+                if self.hops != 1 and "assumptions" not in self.off:   # graph mode: walk back to the assumption behind it
+                    roots = self.order_suspects([c for c in self.trace([key], step) if c[1] > 1 and c[2] == "unsupported"
+                                                 and c[0][0] not in STATE], step, command, "This command was not run.")
                     if roots:
                         rk, hop, _, rs, rwhy = roots[0]
-                        self.ruled_out[rk] = (step, rwhy)
-                        self.formed_at[rk] = rs
+                        restored = self._rule_out(rk, step, rwhy, rs, {c[0] for c in roots[1:]})
                         note += (f' That goes back to step {rs}, which relied on "{self.text(rk)}", which no feedback '
-                                 f"supports: {rwhy}. That is now ruled out.")
+                                 f"supports: {rwhy}. That is now ruled out." + restored)
                         self.events.append({"step": step, "type": "culprit", "belief": self.text(rk), "level": "unsupported",
                                             "formed": rs, "hops": hop, "ruled_out": True})
                         if rk[0] == "bind" and self.held == rk[1] and self.loc and not self.closed.get(self.loc, (False,))[0]:
@@ -415,7 +486,7 @@ class DepGraph:
     def after(self, step: int, action: str, obs: str, ran_as_agent: bool) -> str | None:
         """Call after update(step, ...). A note for the agent when this step failed or did not finish the task."""
         self.last = None   # the culprit chosen here: {"what", "formed", "belief"} (read by the pointer arms)
-        failed = (obs or "").strip().lower().startswith("nothing happens")
+        failed = self.failed_at.get(step, (obs or "").strip().lower().startswith("nothing happens"))
         if failed and ran_as_agent:
             deps, what = self.deps(action), "This failed."
         else:
@@ -452,17 +523,51 @@ class DepGraph:
             return f'{what} It relies on "{self.text(key)}" (assumed at step {s}), which no feedback supports: {why}. That is now ruled out.'
         return None
 
+    def _rule_out(self, key, step: int, why: str, formed: int, context) -> str:
+        """Rule `key` out. With retraction: remember the other suspects of this failure, and restore any belief
+        ruled out earlier whose failure had `key` among its suspects. Returns words for the restored ones."""
+        self.ruled_out[key] = (step, why)
+        self.formed_at[key] = formed
+        if not self.retract:
+            return ""
+        self.contexts[key] = set(context)
+        self.backed_then[key] = {k for k in context if self.level(k, step)[0] == "supported"}
+        back = []
+        for j, ctx in list(self.contexts.items()):
+            if j != key and key in ctx and j in self.ruled_out:
+                self.ruled_out.pop(j)
+                back.append(self.text(j))
+                self.events.append({"step": step, "type": "restored", "belief": self.text(j), "because": self.text(key)})
+        return (" No longer ruled out: " + "; ".join(f'"{t}"' for t in back) +
+                " (that earlier failure may have been caused by this instead).") if back else ""
+
+    def order_suspects(self, roots: list, step: int, command: str, what: str) -> list:
+        """The unsupported assumptions the walk reached, most suspect first (JevGraph asks the decision model)."""
+        return sorted(roots, key=self._rank)
+
+    def _rank(self, c):
+        pri = {"bind": 0, "in": 1, "can": 2} if self.object_first else {}
+        return (pri.get(c[0][0], 0), c[3], -c[1])
+
     def _after_graph(self, step: int, deps: list, what: str) -> str | None:
         """Multi-hop culprit search: the immediate cause among the failed command's own needs (as with hops=1),
         then the walk goes on through the actions behind them; the earliest unsupported assumption reached is
         ruled out, even when it is several steps back."""
         cands = self.trace(deps, step)
         hop1 = [c for c in cands if c[1] == 1]
+        progress = None
+        if self.object_first:   # a missing step ("not cleaned yet") is said, but does not hide a wrong-object suspect
+            progress = next((c for c in hop1 if c[2] == "refuted" and c[0][0] not in STATE), None)
+            hop1 = [c for c in hop1 if c is not progress]
         immediate = next((c for c in hop1 if c[2] in ("refuted", "ruled_out")), None) or \
             next((c for c in hop1 if c[2] == "unsupported" and c[0][0] in STATE), None)
-        roots = sorted([c for c in cands if c[2] == "unsupported" and c[0][0] not in STATE and (immediate is None or c[1] > 1)],
-                       key=lambda c: (c[3], -c[1]))
+        roots = [] if "assumptions" in self.off else \
+            self.order_suspects([c for c in cands if c[2] == "unsupported" and c[0][0] not in STATE
+                                 and (immediate is None or c[1] > 1)], step, self._cmd_at.get(step, ""), what)
         parts, culprit = [], None
+        if progress:
+            parts.append(f'It needs "{self.text(progress[0])}", but {progress[4]}.')
+            culprit = (progress[0], progress[3])
         if immediate:
             key, hop, lv, s, why = immediate
             parts.append(f'It needs "{self.text(key)}", but {why}.' if lv in ("refuted", "ruled_out")
@@ -470,11 +575,12 @@ class DepGraph:
             culprit = (key, s)
         if roots:
             key, hop, lv, s, why = roots[0]
-            self.ruled_out[key] = (step, why)
-            self.formed_at[key] = s
+            context = ({tuple(k) for k in deps if k[0] in ASSUMPTIONS} |
+                       {c[0] for c in cands if c[0][0] not in STATE}) - {key}
+            restored = self._rule_out(key, step, why, s, context)
             parts.append((f'That goes back to step {s}, which relied on "{self.text(key)}"' if immediate else
                           f'It relies on "{self.text(key)}" (assumed at step {s})') +
-                         f", which no feedback supports: {why}. That is now ruled out.")
+                         f", which no feedback supports: {why}. That is now ruled out." + restored)
             culprit = (key, s)
             self.events.append({"step": step, "type": "culprit", "belief": self.text(key), "level": lv, "formed": s,
                                 "hops": hop, "ruled_out": True})

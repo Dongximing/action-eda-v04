@@ -30,7 +30,7 @@ def ledger(r: dict, tag: str) -> tuple[list[str], list[str], list[dict]]:
     agent_cmd = {e["step"] + 1: e.get("action") for e in r.get("place_lists", [])}
     blocked = {int(k): v for k, v in dg["blocked"].items()}
     saved_notes = {int(k): v for k, v in dg["notes"].items()}
-    G = DepGraph(r["task"], H[0]["observation"], hops=dg.get("hops", 1))
+    G = DepGraph(r["task"], H[0]["observation"], hops=dg.get("hops", 1), off=dg.get("off", ()))
     graphs = []
     lines = [f"# {r['id']} / {tag}: the controller's ledger at every step", "",
              f"Task: {r['task']}  |  result: {'won' if r['won'] else 'lost'} in {r['steps']} steps", "",
@@ -81,7 +81,8 @@ def main():
     ap.add_argument("--games", default="")
     a = ap.parse_args()
     want = {g for g in a.games.split(",") if g}
-    for f in sorted(Path(a.run).glob(f"*/{a.tag}.json")):
+    run = Path(a.run) if Path(a.run).is_absolute() else ROOT / a.run
+    for f in sorted(run.glob(f"*/{a.tag}.json")):
         if want and f.parent.name not in want:
             continue
         r = json.loads(f.read_text())

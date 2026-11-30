@@ -1,0 +1,174 @@
+{
+ "from": "data/learned/checklist_v2.json",
+ "per_command": {
+  "go": {
+   "checklist": [
+    {
+     "question": "Is the agent currently at the location named in the 'go to' command, or is that location the correct target for the current task step?",
+     "covers": 10
+    },
+    {
+     "question": "Does the place named in the command contain the object required by the task, and is it a valid destination for the current task step?",
+     "covers": 4
+    },
+    {
+     "question": "Is the place named in the command currently accessible, visible, and mentioned in the current environment description?",
+     "covers": 5
+    },
+    {
+     "question": "Is the object required for the task currently located at the place named in the command?",
+     "covers": 3
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  },
+  "take": {
+   "checklist": [
+    {
+     "question": "Is the object named in the command currently located in the place named in the command?",
+     "covers": 1
+    },
+    {
+     "question": "Does the current observation of the place named in the command list the object named in the command?",
+     "covers": 2
+    },
+    {
+     "question": "Has the agent successfully arrived at the place named in the command?",
+     "covers": 5
+    },
+    {
+     "question": "Is the receptacle named in the command currently open?",
+     "covers": 4
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  },
+  "put": {
+   "checklist": [
+    {
+     "question": "Does the agent currently hold the object named in the command?",
+     "covers": 5
+    },
+    {
+     "question": "Is the receptacle named in the command currently open?",
+     "covers": 3
+    },
+    {
+     "question": "Is the object named in the command the specific item required by the task goal?",
+     "covers": 4
+    },
+    {
+     "question": "Is the place named in the command the correct target location for the task?",
+     "covers": 2
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  },
+  "open": {
+   "checklist": [
+    {
+     "question": "Is the place named in the command currently closed, a container that can be opened, accessible, and is the agent in the immediate vicinity?",
+     "covers": 10
+    },
+    {
+     "question": "Is the receptacle already open or is the object already inside it?",
+     "covers": 2
+    },
+    {
+     "question": "Does the current task require opening the specific place named in the command?",
+     "covers": 1
+    },
+    {
+     "question": "Has the agent previously confirmed that the place named in the command exists and is openable?",
+     "covers": 1
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  },
+  "close": {
+   "checklist": [
+    {
+     "question": "Is the agent currently holding an object and is the target receptacle currently open?",
+     "covers": 10
+    }
+   ],
+   "raw": null,
+   "n_own": 12
+  },
+  "use": {
+   "checklist": [],
+   "raw": "{\n  \"checklist\": [\n    {\n      \"question\": \"Does the agent currently carry the object named in the command?\",\n      \"covers\": 3\n    },\n    {\n      \"question\": \"Is the object named in the command clean according to the task requirements?\",\n      \"covers\": 2\n    },\n    {\n      \"question\": \"Is the object currently carried the specific item required by the task goal?\",\n      \"covers\": 5, 10, 16, 17\n    },\n    {\n      \"question\": \"Does the current action sequence align with the required steps to complete the task?\",\n      \"covers\": 4\n    }\n  ]\n}",
+   "n_own": 0
+  },
+  "clean": {
+   "checklist": [
+    {
+     "question": "Is the agent currently carrying the object named in the command, and is that object dirty or in need of cleaning?",
+     "covers": 5
+    },
+    {
+     "question": "Is the receptacle named in the command currently open, accessible, and containing water or a cleaning agent?",
+     "covers": 4
+    },
+    {
+     "question": "Is the object named in the command currently located at the place named in the command (i.e., not being carried by the agent)?",
+     "covers": 3
+    },
+    {
+     "question": "Is the object named in the command already clean?",
+     "covers": 1
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  },
+  "heat": {
+   "checklist": [
+    {
+     "question": "Is the agent currently carrying the object named in the command, and is the receptacle named in the command open and capable of heating?",
+     "covers": 12
+    },
+    {
+     "question": "Is the object currently located at the place named in the command (i.e., sitting on the heating appliance)?",
+     "covers": 6
+    },
+    {
+     "question": "Is the object in a state compatible with the heating action (e.g., not already hot or in a state that prevents heating)?",
+     "covers": 4
+    },
+    {
+     "question": "Is the task goal consistent with heating the specified object?",
+     "covers": 2
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  },
+  "cool": {
+   "checklist": [
+    {
+     "question": "Is the agent currently carrying the object named in the command?",
+     "covers": 5
+    },
+    {
+     "question": "Is the receptacle named in the command currently open?",
+     "covers": 4
+    },
+    {
+     "question": "Is the agent currently located at the receptacle named in the command?",
+     "covers": 1
+    },
+    {
+     "question": "Is the object named in the command currently inside the receptacle named in the command?",
+     "covers": 1
+    }
+   ],
+   "raw": null,
+   "n_own": 15
+  }
+ }
+}

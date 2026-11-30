@@ -46,10 +46,18 @@ def render(context: str, question: str, options: list[tuple[str, str]]) -> str:
     return MCQ(context, question, list(options)).render()
 
 
+KEY_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".openrouter_key")
+
+
 def _key() -> str:
+    """OPENROUTER_API_KEY, else the first line of .openrouter_key at the repo root (git-ignored), so a shell that
+    never exported the key still works."""
     key = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if not key and os.path.isfile(KEY_FILE):
+        with open(KEY_FILE, encoding="utf-8") as fh:
+            key = (fh.readline() or "").strip()
     if not key:
-        raise RuntimeError("set OPENROUTER_API_KEY for adapters.openrouter_chat")
+        raise RuntimeError("set OPENROUTER_API_KEY, or put the key in .openrouter_key at the repo root")
     return key
 
 

@@ -1,0 +1,209 @@
+{
+  "id": "u008",
+  "family": "look_at_obj_in_light",
+  "game": "look_at_obj_in_light-Bowl-None-DeskLamp-308/trial_T20190907_133935_066606/game.tw-pddl",
+  "task": "look at bowl under the desklamp.",
+  "arm": "react_dep_state_jev_t1536",
+  "won": true,
+  "steps": 14,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 2, a desk 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, a safe 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1."
+    },
+    {
+      "id": "r1",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a desklamp 1, a mug 1, and a pencil 1."
+    },
+    {
+      "id": "r2",
+      "action": "go to shelf 1",
+      "observation": "You arrive at shelf 1. On the shelf 1, you see a pencil 2."
+    },
+    {
+      "id": "r3",
+      "action": "go to shelf 2",
+      "observation": "You arrive at shelf 2. On the shelf 2, you see a pen 1."
+    },
+    {
+      "id": "r4",
+      "action": "go to shelf 3",
+      "observation": "You arrive at shelf 3. On the shelf 3, you see a desklamp 1, and a pencil 1."
+    },
+    {
+      "id": "r5",
+      "action": "go to shelf 4",
+      "observation": "You arrive at shelf 4. On the shelf 4, you see a alarmclock 2, and a pencil 3."
+    },
+    {
+      "id": "r6",
+      "action": "go to shelf 5",
+      "observation": "You arrive at shelf 5. On the shelf 5, you see a creditcard 2."
+    },
+    {
+      "id": "r7",
+      "action": "go to shelf 6",
+      "observation": "You arrive at shelf 6. On the shelf 6, you see nothing."
+    },
+    {
+      "id": "r8",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a bowl 2, a bowl 1, a cd 2, a cd 1, and a creditcard 3."
+    },
+    {
+      "id": "r9",
+      "action": "take bowl 1 from desk 2",
+      "observation": "You pick up the bowl 1 from the desk 2."
+    },
+    {
+      "id": "r10",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a desklamp 1, a mug 1, and a pencil 1."
+    },
+    {
+      "id": "r11",
+      "action": "move bowl 1 to desk 1",
+      "observation": "You move the bowl 1 to the desk 1."
+    },
+    {
+      "id": "r12",
+      "action": "use desklamp 1",
+      "observation": "You turn on the desklamp 1."
+    },
+    {
+      "id": "r13",
+      "action": "go to desk 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r14",
+      "action": "take bowl 1 from desk 1",
+      "observation": "You pick up the bowl 1 from the desk 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task \"look at bowl under the desklamp\", I first need to find a bowl and a desklamp. Based on the available locations, bowls and lamps are commonly found on desks, shelves, or sidetables. I will start by checking the desks for these items. I'll begin with desk 1.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: I have arrived at desk 1 and found a desklamp 1, but no bowl. The task requires looking at a bowl under the desklamp. Since the bowl is not on desk 1, I need to search other locations like shelves or other desks. I will check shelf 1 next, as shelves are common places for bowls.\nAction: go to shelf 1",
+      "action": "go to shelf 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I checked shelf 1 and found only a pencil 2, no bowl. I need to continue searching for a bowl. Common locations for bowls include other shelves, desks, or the laundry hamper. I will check shelf 2 next.\nAction: go to shelf 2",
+      "action": "go to shelf 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I checked shelf 2 and found only a pen 1, no bowl. I need to continue searching for a bowl. I will check shelf 3 next.\nAction: go to shelf 3",
+      "action": "go to shelf 3"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I found desklamp 1 on shelf 3, but no bowl. The task requires looking at a bowl under the desklamp. Since the bowl is not on shelf 3, I need to search other locations. I will check shelf 4 next.\nAction: go to shelf 4",
+      "action": "go to shelf 4"
+    },
+    {
+      "step": 5,
+      "output": "Thought: I checked shelf 4 and found no bowl. I need to continue searching for a bowl. I will check shelf 5 next.\nAction: go to shelf 5",
+      "action": "go to shelf 5"
+    },
+    {
+      "step": 6,
+      "output": "Thought: I checked shelf 5 and found no bowl. I need to continue searching for a bowl. I will check shelf 6 next.\nAction: go to shelf 6",
+      "action": "go to shelf 6"
+    },
+    {
+      "step": 7,
+      "output": "Thought: I have checked all shelves (1-6) and found no bowl. I also found a desklamp on desk 1 and shelf 3. Since the bowl is not on the shelves, it might be on a desk or in a drawer. I already checked desk 1 and found a desklamp but no bowl. I should check desk 2 next.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 8,
+      "output": "Thought: I found two bowls (bowl 1 and bowl 2) on desk 2. I also found a desklamp on desk 1 and shelf 3. The task is to \"look at bowl under the desklamp\". This implies I need to place a bowl under a desklamp. I have a desklamp on desk 1. I should take one of the bowls from desk 2 and bring it to desk 1 to place it under the desklamp. First, I will take bowl 1 from desk 2.\nAction: take bowl 1 from desk 2",
+      "action": "take bowl 1 from desk 2"
+    },
+    {
+      "step": 9,
+      "output": "Thought: I have successfully picked up bowl 1. Now I need to place it under a desklamp to complete the task \"look at bowl under the desklamp\". I previously found a desklamp on desk 1. I will go to desk 1 and place the bowl there.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 10,
+      "output": "Thought: I am at desk 1 with bowl 1 in hand. I see desklamp 1 on the desk. The task is to \"look at bowl under the desklamp\". This implies placing the bowl under the lamp. Since I am holding the bowl and standing at the desk with the lamp, I should place the bowl on the desk (under the lamp). The action \"put obj in/on recep\" seems appropriate here, where the desk acts as the receptacle for the bowl.\nAction: put bowl 1 on desk 1",
+      "action": "move bowl 1 to desk 1"
+    },
+    {
+      "step": 11,
+      "output": "Thought: I have placed bowl 1 on desk 1, where desklamp 1 is also located. The task is to \"look at bowl under the desklamp\". Since the bowl is now on the desk under the lamp, I need to use the desklamp to illuminate the bowl so I can look at it. I will use the desklamp.\nAction: use desklamp 1",
+      "action": "use desklamp 1"
+    },
+    {
+      "step": 12,
+      "output": "Thought: The feedback indicates that the task requires me to be \"holding bowl 1\" while looking at it under the desklamp. In my previous action, I placed the bowl on the desk (\"put bowl 1 on desk 1\"), which means I am no longer holding it. To satisfy the condition, I need to pick up the bowl again so that I am holding it, and then use the desklamp. I will go to desk 1 (where the bowl is now) and take the bowl.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 13,
+      "output": "Thought: I am already at desk 1, so moving to desk 1 again did nothing. The bowl is on desk 1. To satisfy the condition \"you are holding bowl 1\", I need to pick it up. I will take the bowl from desk 1.\nAction: take bowl 1 from desk 1",
+      "action": "take bowl 1 from desk 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {
+      "12": "The task is not finished. It needs \"you are holding bowl 1\", but step 11: \"You move the bowl 1 to the desk 1.\"."
+    },
+    "blocked": {},
+    "events": [
+      {
+        "step": 12,
+        "type": "culprit",
+        "belief": "you are holding bowl 1",
+        "level": "refuted",
+        "formed": 11,
+        "hops": 1
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": [
+      "assumptions"
+    ]
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 14,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 14,
+    "jev": {
+      "calls": 14,
+      "cache_hits": 0
+    },
+    "seconds": 313.2
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": [
+      "assumptions"
+    ]
+  }
+}

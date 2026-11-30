@@ -1,0 +1,762 @@
+{
+ "model": "openrouter/qwen/qwen3.5-9b",
+ "n_no_effect": 40,
+ "n_pairs": 10,
+ "checklist": [
+  {
+   "question": "Is the agent currently located at the target location specified in the command?",
+   "applies_to": [
+    "go to",
+    "take",
+    "put",
+    "open",
+    "close",
+    "use",
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 25
+  },
+  {
+   "question": "Is the agent currently carrying the object named in the command?",
+   "applies_to": [
+    "put",
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 18
+  },
+  {
+   "question": "Is the object named in the command currently located at the place named in the command?",
+   "applies_to": [
+    "take",
+    "open",
+    "close"
+   ],
+   "covers": 12
+  },
+  {
+   "question": "Is the receptacle named in the command currently open?",
+   "applies_to": [
+    "take",
+    "put",
+    "open",
+    "close",
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 15
+  },
+  {
+   "question": "Is the receptacle named in the command currently empty?",
+   "applies_to": [
+    "put"
+   ],
+   "covers": 3
+  },
+  {
+   "question": "Is the object named in the command currently being carried by the agent?",
+   "applies_to": [
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 9
+  },
+  {
+   "question": "Is the object named in the command currently located on the place named in the command?",
+   "applies_to": [
+    "take",
+    "use"
+   ],
+   "covers": 4
+  },
+  {
+   "question": "Is the place named in the command a valid destination/source for the current task step?",
+   "applies_to": [
+    "go to",
+    "take",
+    "put",
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 6
+  },
+  {
+   "question": "Is the object currently in a state compatible with the action (e.g., dirty for cleaning, cold for heating)?",
+   "applies_to": [
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 5
+  },
+  {
+   "question": "Has the agent successfully navigated to the location where the object needs to be placed or interacted with?",
+   "applies_to": [
+    "take",
+    "put",
+    "open",
+    "close",
+    "use",
+    "clean",
+    "heat",
+    "cool"
+   ],
+   "covers": 8
+  }
+ ],
+ "merge_raw": null,
+ "analyses": [
+  {
+   "kind": "no effect",
+   "command": "clean towel 1 with sinkbasin 1",
+   "file": "runs/online/d1/game11/loop_r3.json",
+   "step": 12,
+   "why": "The command failed because the agent attempted to clean the towel using the sinkbasin, but the observation explicitly stated that 'On the sinkbasin 1, you see nothing,' meaning the required receptacle was empty and unavailable for the cleaning action.",
+   "questions": [
+    "Is the receptacle named in the command currently empty?",
+    "Is the agent currently carrying the object named in the command?",
+    "Is the object named in the command currently located at the place named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "close cabinet 1",
+   "file": "runs/online/d1/game02/d1.json",
+   "step": 6,
+   "why": "The command 'close cabinet 1' had no effect because the agent was not holding any object to put inside the cabinet, and the task requires placing a hot cup there; closing an empty cabinet does not progress the task.",
+   "questions": [
+    "Is the agent currently holding an object?",
+    "Is the target receptacle (cabinet) currently open?",
+    "Does the agent have the specific object required by the task?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "cool tomato 2 with fridge 1",
+   "file": "runs/online/d1/game07/onecall_use.json",
+   "step": 50,
+   "why": "The command failed because the agent did not first navigate to the fridge or open it; the records show repeated attempts to cool the tomato while remaining at the current location (likely the start point) and even failed attempts to open the fridge, indicating the agent was not in the correct receptacle to perform the cooling action.",
+   "questions": [
+    "Is the agent currently located at the receptacle named in the command?",
+    "Is the receptacle named in the command currently open?",
+    "Has the agent successfully opened the receptacle named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "go to stoveburner 3",
+   "file": "runs/online/d1/game06/jevexplore.json",
+   "step": 30,
+   "why": "The command had no effect because the agent attempted to move to a location (stoveburner 3) that was already the current location, resulting in a redundant action that the environment registered as invalid or non-executable.",
+   "questions": [
+    "Is the agent currently already at the place named in the command?",
+    "Does the place named in the command contain the object required by the task?",
+    "Is the place named in the command a valid destination for the current task step?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "heat potato 1 with stoveburner 1",
+   "file": "runs/online/d1/game09/onecall.json",
+   "step": 38,
+   "why": "The command failed because the agent attempted to heat the potato using a stoveburner, but the environment feedback indicates that the potato is not currently located on the stoveburner surface where the heating action can be applied.",
+   "questions": [
+    "Is the object named in the command currently located on the place named in the command?",
+    "Is the place named in the command capable of performing the action specified in the command on the object?",
+    "Does the current observation confirm that the object is in a state compatible with the action (e.g., sitting on the burner)?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "move towel 1 to cabinet 1",
+   "file": "runs/online/d1/game11/llmloop.json",
+   "step": 13,
+   "why": "The command failed because the agent attempted to move the towel to the cabinet while holding it, but the available actions do not include a 'move' command; the agent should have used 'put obj in/on recep' instead, and likely needed to ensure the towel was clean first or simply executed the correct action syntax.",
+   "questions": [
+    "Does the agent currently hold the object named in the command?",
+    "Is the action 'move' available in the list of valid actions for this environment?",
+    "Is the receptacle named in the command currently open?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "open handtowelholder 2",
+   "file": "runs/online/d1/game11/think_state.json",
+   "step": 28,
+   "why": "The command failed because the agent attempted to open an object (handtowelholder 2) that was likely already open or not a container that can be opened, as repeated attempts to look inside and take the cloth yielded no results, indicating the object's state or accessibility was misunderstood.",
+   "questions": [
+    "Is the object named in the command currently closed?",
+    "Is the object named in the command a container that can be opened?",
+    "Did previous attempts to interact with the object yield any success?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "take tomato from fridge 1",
+   "file": "runs/online/d1/game07/llmloop.json",
+   "step": 25,
+   "why": "The command failed because the agent attempted to take the tomato from fridge 1, but the environment's observation explicitly stated that only a bowl and lettuce were inside the fridge, meaning the tomato was not located there.",
+   "questions": [
+    "Is the object named in the command currently located in the place named in the command?",
+    "Does the current observation of the place named in the command list the object named in the command?",
+    "Is the agent currently carrying the object named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "clean towel 1 with bathtubbasin 1",
+   "file": "runs/online/d1/game11/react_std.json",
+   "step": 42,
+   "why": "The command failed because the agent attempted to clean 'towel 1' using 'bathtubbasin 1', but the environment records explicitly state that 'towel 1' is located in 'cabinet 4' and the agent is currently at 'cabinet 4' (having just arrived there), meaning the object is not accessible at the location of the bathtub basin or the agent is not holding it to clean it there.",
+   "questions": [
+    "Is the object named in the command currently located at the place named in the command?",
+    "Is the object named in the command currently being carried by the agent?",
+    "Is the receptacle named in the command currently open and accessible?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "close garbagecan 1",
+   "file": "runs/online/d1/game07/selfexplore.json",
+   "step": 35,
+   "why": "The command failed because the garbagecan was already closed, and attempting to close an object that is not open results in no action.",
+   "questions": [
+    "Is the receptacle currently open?",
+    "Does the agent carry the object?",
+    "Is the object present at the target location?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "cool pan 1 with fridge 1",
+   "file": "runs/online/d1/game12/onecall.json",
+   "step": 8,
+   "why": "The command failed because the agent did not open the fridge before attempting to cool the pan; the environment explicitly stated that the fridge was closed, making the cooling action impossible without first opening it.",
+   "questions": [
+    "Is the receptacle named in the command open?",
+    "Is the object named in the command currently being carried by the agent?",
+    "Is the object named in the command located on the receptacle named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "go to towelholder 2",
+   "file": "runs/online/d1/game11/onecall.json",
+   "step": 13,
+   "why": "The command 'go to towelholder 2' failed because the environment's previous observations never mentioned a 'towelholder 2' existing in the scene, making the target location invalid or non-existent.",
+   "questions": [
+    "Does the current environment description mention the place named in the command?",
+    "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+    "Does the agent currently possess the object required to interact with the place named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "heat mug 1 with microwave 1",
+   "file": "runs/online/d1/game02/think_jev.json",
+   "step": 28,
+   "why": "The command failed because the microwave was closed, preventing the agent from accessing it to heat the mug, whereas the successful example explicitly opened the microwave before attempting to heat the object.",
+   "questions": [
+    "Is the receptacle named in the command open?",
+    "Is the object named in the command currently located at the place named in the command?",
+    "Does the agent currently carry the object named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "move egg 1 on diningtable",
+   "file": "runs/online/d1/game02/stateact.json",
+   "step": 21,
+   "why": "The command failed because the agent attempted to move an object ('egg 1') onto a surface ('diningtable') without first navigating to that location, whereas successful interactions require the agent to be at the target location before performing the move action.",
+   "questions": [
+    "Is the agent currently at the location named in the destination of the move command?",
+    "Is the object named in the command currently being carried by the agent?",
+    "Has the agent successfully navigated to the location where the object needs to be placed?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "open cabinet 2",
+   "file": "runs/online/d1/game06/think_state.json",
+   "step": 20,
+   "why": "The command failed because the agent attempted to open a cabinet that was already closed without first confirming its state or verifying if the action was valid in that specific context, whereas the successful example explicitly confirmed the cabinet was closed before opening it.",
+   "questions": [
+    "Is the place named in the command currently open?",
+    "Does the record show that the agent successfully arrived at the place named in the command?",
+    "Is the action 'open' valid for the current state of the place named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "take cup 1 from countertop 1",
+   "file": "runs/online/d1/game02/think_jev.json",
+   "step": 33,
+   "why": "The command failed because the agent attempted to take an object from a location (countertop 1) where it was not present, whereas the successful example involved moving to a specific location first to verify the object's existence before attempting to take it.",
+   "questions": [
+    "Is the object named in the command currently located at the place named in the command?",
+    "Has the agent successfully arrived at the place named in the command?",
+    "Is the object named in the command visible in the current observation?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "clean towel 1 with sinkbasin 1",
+   "file": "runs/online/d1/game11/loop_r3.json",
+   "step": 30,
+   "why": "The command failed because the agent was not holding the towel (it was not in the agent's inventory) and was not standing at the sinkbasin, which are likely prerequisites for cleaning an object with a receptacle in this environment.",
+   "questions": [
+    "Is the object named in the command currently held by the agent?",
+    "Is the agent currently at the place named in the command?",
+    "Is the object named in the command already clean?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "close garbagecan 1",
+   "file": "runs/online/d1/game07/selfexplore.json",
+   "step": 36,
+   "why": "The command failed because the agent attempted to move the tomato directly to the garbagecan without first cooling it, which contradicts the task requirement to 'cool some tomato and put it in garbagecan'.",
+   "questions": [
+    "Has the object been cooled according to the task requirements?",
+    "Is the target receptacle the correct one for the cooled object?",
+    "Does the current action sequence match the logical order defined by the task?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "cool pan 1 with fridge 1",
+   "file": "runs/online/d1/game12/onecall.json",
+   "step": 10,
+   "why": "The command failed because the fridge was closed, preventing the cooling action from occurring, whereas the successful example explicitly included opening the fridge before attempting to cool the object.",
+   "questions": [
+    "Is the receptacle named in the command currently open?",
+    "Is the object named in the command currently being carried by the agent?",
+    "Is the object named in the command located at the place named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "go to stoveburner 1",
+   "file": "runs/online/d1/game06/loop.json",
+   "step": 20,
+   "why": "The command 'go to stoveburner 1' had no effect because the agent was already located at stoveburner 1, making a movement action redundant and invalid in that specific state.",
+   "questions": [
+    "Is the agent currently at the location named in the 'go to' command?",
+    "Does the environment record indicate the agent is already at the target location?",
+    "Did the previous turn result in the agent arriving at the target location?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "heat potato 1 with stoveburner 1",
+   "file": "runs/online/d1/game09/explore.json",
+   "step": 5,
+   "why": "The command failed because the agent attempted to heat the potato using a stoveburner while holding the potato, but the environment likely requires the object to be placed on the burner or the stoveburner to be open/active before heating can occur, unlike the microwave example where the object was placed inside.",
+   "questions": [
+    "Is the object currently placed on the heating appliance?",
+    "Is the heating appliance open or active?",
+    "Is the object currently being carried by the agent?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "move towel 1 to cabinet 1",
+   "file": "runs/online/d1/game11/mw_v2.json",
+   "step": 32,
+   "why": "The command failed because the agent attempted to move the towel to the cabinet without first verifying that the cabinet was open or accessible, whereas the successful example explicitly opened the cabinet before moving the object inside.",
+   "questions": [
+    "Is the receptacle named in the command currently open?",
+    "Is the agent currently holding the object named in the command?",
+    "Is the agent currently at the location of the receptacle named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "open microwave 1",
+   "file": "runs/online/d1/game01/react_std.json",
+   "step": 49,
+   "why": "The command 'open microwave 1' had no effect because the environment explicitly stated that the microwave was already open in the previous observation, making the action redundant.",
+   "questions": [
+    "Is the receptacle already open?",
+    "Is the object already inside the receptacle?",
+    "Is the receptacle currently accessible?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "take cloth 2 from bathtubbasin 1",
+   "file": "runs/online/d1/game11/explore.json",
+   "step": 39,
+   "why": "The command failed because the agent attempted to take an object from a receptacle without first arriving at that location, whereas the successful example required being present at the location before taking the object.",
+   "questions": [
+    "Is the agent currently located at the place named in the command?",
+    "Is the object named in the command visible on the surface of the place named in the command?",
+    "Does the task require the agent to be holding the object before performing the next step?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "clean towel 1 with sinkbasin 1",
+   "file": "runs/online/d1/game11/mw.json",
+   "step": 33,
+   "why": "The command failed because the agent attempted to clean an object (towel 1) using a receptacle (sinkbasin 1) that was empty and contained no water or cleaning agent, making the cleaning action impossible.",
+   "questions": [
+    "Does the receptacle named in the command contain water or a cleaning agent?",
+    "Is the object named in the command currently dirty or in need of cleaning?",
+    "Is the agent currently holding the object named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "close cabinet 20",
+   "file": "runs/online/d1/game02/llmloop.json",
+   "step": 35,
+   "why": "The command 'close cabinet 20' had no effect because the cabinet was already closed, as confirmed by the 'look' observation which showed the agent facing the cabinet with no indication it was open, making the action redundant.",
+   "questions": [
+    "Is the receptacle currently open?",
+    "Is the agent currently holding the object required for the task?",
+    "Does the current location match the target location specified in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "cool tomato 2 with sinkbasin 1",
+   "file": "runs/online/d1/game07/onecall.json",
+   "step": 36,
+   "why": "The command failed because the agent attempted to cool the tomato while holding it (implied by the direct syntax 'cool tomato 2 with sinkbasin 1' without a prior 'go to' or 'take' step establishing location, or more likely, the tomato was not located on the sinkbasin to be interacted with directly in that manner, whereas the successful example involved moving to the receptacle first or the object being present there). Specifically, the agent did not navigate to the sinkbasin to ensure the tomato was accessible or located there before attempting the cooling action, unlike the successful example where the agent went to the fridge.",
+   "questions": [
+    "Is the object named in the command currently located on the place named in the command?",
+    "Has the agent moved to the place named in the command before attempting the action?",
+    "Is the object named in the command currently in the agent's inventory?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "go to coffeemachine 1",
+   "file": "runs/online/d1/game02/jevexplore_hard.json",
+   "step": 20,
+   "why": "The command had no effect because the agent attempted to move to a location (coffeemachine 1) where it had already arrived in the previous turn, making the action redundant and invalid in this context.",
+   "questions": [
+    "Has the agent already arrived at the place named in the command?",
+    "Is the object named in the command currently located at the place named in the command?",
+    "Does the current observation indicate that the agent is already facing the target location?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "heat kettle 1 with stoveburner 1",
+   "file": "runs/online/d1/game06/hint.json",
+   "step": 24,
+   "why": "The command failed because the agent attempted to heat an object ('kettle 1') that was not present at the specified location ('stoveburner 1'), as the environment explicitly stated 'On the stoveburner 1, you see nothing.'",
+   "questions": [
+    "Is the object named in the command currently at the place named in the command?",
+    "Does the place named in the command contain the object named in the command?",
+    "Is the object named in the command visible at the place named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "move towel 1 to cabinet 1",
+   "file": "runs/online/d1/game11/mw_v2.json",
+   "step": 15,
+   "why": "The command failed because the agent attempted to move the towel to the cabinet while still holding it (having not previously picked it up), and the environment requires the object to be explicitly picked up before it can be moved to a new location.",
+   "questions": [
+    "Does the agent currently carry the object named in the command?",
+    "Is the receptacle named in the command open?",
+    "Has the agent previously picked up the object named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "open cabinet 2",
+   "file": "runs/online/d1/game10/think_copy.json",
+   "step": 7,
+   "why": "The command 'open cabinet 2' had no effect because the environment feedback for the previous action 'go to cabinet 2' explicitly stated 'Nothing happens', indicating the agent was not successfully located at or interacting with cabinet 2, making the subsequent open action invalid.",
+   "questions": [
+    "Did the previous action successfully result in arriving at the location named in the command?",
+    "Is the object or receptacle named in the command currently accessible or openable based on the last observation?",
+    "Does the last observation confirm the agent is in the same room or immediate vicinity as the target location?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "take cloth from towelholder 1",
+   "file": "runs/online/d1/game11/think_state.json",
+   "step": 32,
+   "why": "The command failed because the agent attempted to take an object from a receptacle (towelholder 1) that was likely closed or inaccessible, whereas the successful example involved navigating to a location, observing the object's presence, and then taking it from a surface where it was accessible.",
+   "questions": [
+    "Is the receptacle named in the command currently open?",
+    "Is the object named in the command visible on the receptacle or in the agent's hand?",
+    "Has the agent successfully navigated to the location of the receptacle named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "clean towel 1 with sinkbasin 1",
+   "file": "runs/online/d1/game11/d1.json",
+   "step": 11,
+   "why": "The command failed because the agent attempted to clean the towel using the sinkbasin, but the observation explicitly stated that the sinkbasin contained nothing, meaning there was no water or cleaning agent available to perform the cleaning action.",
+   "questions": [
+    "Does the receptacle named in the command contain water or a cleaning agent?",
+    "Is the object named in the command currently being carried by the agent?",
+    "Is the object named in the command located at the same location as the receptacle named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "close garbagecan 1",
+   "file": "runs/online/d1/game07/selfexplore.json",
+   "step": 33,
+   "why": null,
+   "questions": [],
+   "raw": "{\n  \"why\": \"The command failed because the agent attempted to move the tomato to the garbagecan while standing at the garbagecan, but the garbagecan was already empty and the tomato was not being held by the agent (it was likely still considered 'in' the fridge or the move command requires the object to be in hand and the receptacle to be open/accessible in a specific way not met here, though the primary issue is the state mismatch: the agent tried to move an object to a location where it might not be accepted or the agent wasn't holding it correctly after the cooling step). More critically, looking at the history, the agent cooled the tomato in the fridge, but the 'move' command failed, and then the agent went to the garbagecan which was empty. The failure likely stems from trying to move an object to a receptacle that is either closed (though the log says 'nothing happened' not 'closed') or the agent is not holding the object when attempting the move, or the specific 'move' action isn't the correct primitive for this environment when the object is already 'cooled' or the receptacle state is wrong. However, the most direct observation is that the agent executed 'move tomato 1 to garbagecan 1' while at the garbagecan, but the garbagecan was empty and the move failed, suggesting the object wasn't successfully transferred or the receptacle wasn't ready (perhaps needing to be opened first, although the log doesn't explicitly state it was closed, the 'Nothing happened' often implies a state mismatch like 'receptacle closed' or 'object not held'). Actually, re-reading the successful example: 'open cabinet' -> 'move towel' -> 'close cabinet'. The failed example: 'cool' -> 'move' -> 'go to garbagecan' -> 'close'. The 'move' failed. Why? In the successful case, the cabinet was opened before moving. In the failed case, the fridge was open, but the garbagecan state before the move is unknown. The agent went to the fridge (open), cooled the tomato. Then tried to move. It failed. Then went to garbagecan (empty). Then tried to close (failed). The 'move' likely failed because the garbagecan was not open, or the agent wasn't holding the tomato (maybe cooling kept it 'in' the fridge contextually?). But the most standard reason for 'move X to Y"
+  },
+  {
+   "kind": "no effect",
+   "command": "cool tomato 1 with fridge 1",
+   "file": "runs/online/d1/game04/onecall_use.json",
+   "step": 22,
+   "why": "The command failed because the agent attempted to cool the tomato while holding it (having just picked it up), but the cooling action requires the object to be placed inside the receptacle (fridge) first, similar to how the successful example involved moving the tomato to the fridge before cooling.",
+   "questions": [
+    "Is the object currently inside the receptacle named in the cooling command?",
+    "Is the agent carrying the object named in the cooling command?",
+    "Is the receptacle named in the cooling command currently open?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "go to stoveburner 1",
+   "file": "runs/online/d1/game06/think_jev.json",
+   "step": 9,
+   "why": "The command 'go to stoveburner 1' had no effect because the agent was already located at stoveburner 1 from the previous turn, making the movement redundant and invalid in this context.",
+   "questions": [
+    "Is the agent currently at the location named in the command?",
+    "Is the object required for the task currently at the location named in the command?",
+    "Does the task require the agent to be at the location named in the command before performing the next action?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "heat mug 1 with coffeemachine 1",
+   "file": "runs/online/d1/game02/statejev.json",
+   "step": 11,
+   "why": "The command failed because the agent did not first navigate to the coffeemachine 1, which is a required precondition for using it to heat the mug, unlike the successful example where the agent went to the microwave before heating.",
+   "questions": [
+    "Did the agent go to the place named in the command?",
+    "Is the object named in the command currently being carried by the agent?",
+    "Is the task goal consistent with the action being performed?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "move tomato 2 to countertop 3",
+   "file": "runs/online/d1/game05/think_state.json",
+   "step": 44,
+   "why": "The command failed because the agent attempted to move the tomato to a location (countertop 3) that was not the correct receptacle for the task (which requires cooling), and the environment likely does not support direct 'move' actions between arbitrary locations without using specific receptacles like a fridge for cooling.",
+   "questions": [
+    "Is the target location a valid receptacle for the required action (cooling)?",
+    "Does the current task require the object to be placed in a specific type of receptacle (e.g., a fridge) to achieve the goal?",
+    "Is the object currently being carried or located in a place where a direct 'move' command to another location is supported?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "open cabinet 17",
+   "file": "runs/online/d1/game10/think_copy.json",
+   "step": 29,
+   "why": "The command 'open cabinet 17' had no effect because the environment explicitly returned 'Nothing happens' for all previous attempts to open various cabinets and countertops, indicating that either the specific cabinet 17 does not exist, is not openable, or the agent is not in the correct location to interact with it.",
+   "questions": [
+    "Has the agent successfully arrived at the location of the place named in the command?",
+    "Has the agent previously confirmed that the place named in the command exists and is openable?",
+    "Does the current task require opening the specific place named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "no effect",
+   "command": "take tomato from fridge 1",
+   "file": "runs/online/d1/game07/llmloop.json",
+   "step": 27,
+   "why": "The command failed because the agent attempted to take an object from a location (fridge 1) where the observation explicitly stated that only a bowl and lettuce were present, meaning the tomato was not there.",
+   "questions": [
+    "Is the object named in the command currently located at the place named in the command?",
+    "Does the observation of the place named in the command list the object named in the command?",
+    "Is the place named in the command currently accessible (e.g., open) for taking an object?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "put a clean butterknife in drawer.",
+   "won": "runs/online/d1/game03/jevexplore.json",
+   "lost": "runs/online/d1/game03/onecall_use.json",
+   "why": "Episode B failed because it placed the butterknife in the wrong drawer (drawer 2) instead of the target drawer (drawer 1) and did not clean the object before placing it, whereas Episode A correctly identified the target location and performed the necessary cleaning step.",
+   "questions": [
+    "Is the place named in the command the correct target location for the task?",
+    "Is the object named in the command clean according to the task requirements?",
+    "Does the agent currently carry the object named in the command?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "put a clean cloth in cabinet.",
+   "won": "runs/online/d1/game11/think_jev.json",
+   "lost": "runs/online/d1/game11/loop.json",
+   "why": "Episode B failed because it closed the cabinet immediately after opening it, preventing the agent from placing the towel inside, whereas Episode A successfully opened the cabinet and moved the object into it before closing.",
+   "questions": [
+    "Is the cabinet currently open?",
+    "Is the target object currently being carried by the agent?",
+    "Is the target object clean?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "clean some lettuce and put it in fridge.",
+   "won": "runs/online/d1/game10/onecall_use.json",
+   "lost": "runs/online/d1/game10/loop.json",
+   "why": "Episode B failed because it cleaned and stored a tomato instead of the required lettuce, and it closed the fridge prematurely before successfully placing the correct item inside.",
+   "questions": [
+    "Is the object currently carried the specific item required by the task?",
+    "Is the target receptacle currently open?",
+    "Has the required item been successfully placed inside the target receptacle?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "clean some spatula and put it in diningtable.",
+   "won": "runs/online/d1/game08/llm.json",
+   "lost": "runs/online/d1/game08/stateact.json",
+   "why": "Episode B failed because it identified the wrong object (lettuce instead of spatula) and the wrong receptacle (diningtable instead of sinkbasin) for the cleaning step, leading to a completed action that did not satisfy the task goal.",
+   "questions": [
+    "Is the object currently carried the one specified in the task goal?",
+    "Is the target receptacle in the command the correct one for cleaning the carried object?",
+    "Does the current action sequence align with the required steps to complete the task?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "cool some pan and put it in diningtable.",
+   "won": "runs/online/d1/game12/h1.json",
+   "lost": "runs/online/d1/game12/onecall_use.json",
+   "why": "Episode B failed because it selected the wrong object ('pot 2') instead of the required one ('pan 1'), whereas Episode A correctly identified and manipulated the specific object named in the task goal.",
+   "questions": [
+    "Is the object currently carried equal to the object specified in the task goal?",
+    "Is the location where the object was taken the same as the location where the target object is located?",
+    "Does the current object match the specific object name required by the task?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "cool some tomato and put it in garbagecan.",
+   "won": "runs/online/d1/game07/think_jev.json",
+   "lost": "runs/online/d1/game07/hint.json",
+   "why": "Episode B failed because it opened multiple empty cabinets and the fridge without verifying their contents or the location of the garbage can, whereas Episode A successfully located the tomato, cooled it, and moved it to the garbage can.",
+   "questions": [
+    "Is the receptacle named in the command empty?",
+    "Is the object named in the command currently located at the place named in the command?",
+    "Is the object named in the command the one required to complete the task?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "put a cool tomato in microwave.",
+   "won": "runs/online/d1/game04/jevexplore.json",
+   "lost": "runs/online/d1/game04/stateact.json",
+   "why": "Episode B failed because it selected the wrong object (a pan) and the wrong location (stoveburner) instead of identifying the tomato on the countertop and the fridge required for cooling, which are necessary steps to achieve the goal of putting a cool tomato in the microwave.",
+   "questions": [
+    "Is the object currently carried the specific item required by the task goal?",
+    "Is the location where the object is currently located the correct place to retrieve the task item?",
+    "Does the current action plan involve cooling the object before placing it in the microwave?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "put a hot cup in cabinet.",
+   "won": "runs/online/d1/game02/think_state.json",
+   "lost": "runs/online/d1/game02/jevexplore_name.json",
+   "why": "Episode B failed because it attempted to take a mug from the coffee machine, which is not part of the task goal (putting a hot cup in the cabinet), whereas Episode A correctly identified the target object (cup) and location (countertop) before heating and storing it.",
+   "questions": [
+    "Is the object named in the command the same as the target object required by the task?",
+    "Is the place named in the command a valid source location for the target object?",
+    "Does the current action contribute to achieving the final task goal?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "heat some mug and put it in cabinet.",
+   "won": "runs/online/d1/game01/h1.json",
+   "lost": "runs/online/d1/game01/react_std.json",
+   "why": "Episode B failed because it moved the mug into the microwave without first heating it, and subsequently removed it before completing the heating process, whereas Episode A correctly heated the mug inside the microwave before moving it to the cabinet.",
+   "questions": [
+    "Is the object currently inside the receptacle being heated?",
+    "Has the object been heated yet?",
+    "Is the current action 'heat'?"
+   ],
+   "raw": null
+  },
+  {
+   "kind": "task not done",
+   "task": "put a hot potato in fridge.",
+   "won": "runs/online/d1/game09/t0.json",
+   "lost": "runs/online/d1/game09/onecall_use.json",
+   "why": "Episode B failed because it attempted to cool the potato with the fridge before heating it, whereas the task requires the potato to be hot (heated in the microwave) before being placed in the fridge.",
+   "questions": [
+    "Is the object currently hot?",
+    "Has the object been heated yet?",
+    "Is the current action 'cool'?"
+   ],
+   "raw": null
+  }
+ ]
+}

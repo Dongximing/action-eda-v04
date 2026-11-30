@@ -1,0 +1,169 @@
+{
+  "id": "u008",
+  "family": "look_at_obj_in_light",
+  "game": "look_at_obj_in_light-Bowl-None-DeskLamp-308/trial_T20190907_133935_066606/game.tw-pddl",
+  "task": "look at bowl under the desklamp.",
+  "arm": "react_dep_noname_t1536",
+  "won": true,
+  "steps": 10,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 2, a desk 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, a safe 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1."
+    },
+    {
+      "id": "r1",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 1, a desklamp 1, a mug 1, and a pencil 1."
+    },
+    {
+      "id": "r2",
+      "action": "go to shelf 1",
+      "observation": "You arrive at shelf 1. On the shelf 1, you see a pencil 2."
+    },
+    {
+      "id": "r3",
+      "action": "go to shelf 2",
+      "observation": "You arrive at shelf 2. On the shelf 2, you see a pen 1."
+    },
+    {
+      "id": "r4",
+      "action": "go to shelf 3",
+      "observation": "You arrive at shelf 3. On the shelf 3, you see a desklamp 1, and a pencil 1."
+    },
+    {
+      "id": "r5",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a bowl 2, a bowl 1, a cd 2, a cd 1, and a creditcard 3."
+    },
+    {
+      "id": "r6",
+      "action": "take bowl 1 from desk 2",
+      "observation": "You pick up the bowl 1 from the desk 2."
+    },
+    {
+      "id": "r7",
+      "action": "go to shelf 3",
+      "observation": "You arrive at shelf 3. On the shelf 3, you see a desklamp 1, and a pencil 1."
+    },
+    {
+      "id": "r8",
+      "action": "move bowl 1 to shelf 3",
+      "observation": "You move the bowl 1 to the shelf 3."
+    },
+    {
+      "id": "r9",
+      "action": "use desklamp 1",
+      "observation": "You turn on the desklamp 1."
+    },
+    {
+      "id": "r10",
+      "action": "take bowl 1 from shelf 3",
+      "observation": "You pick up the bowl 1 from the shelf 3."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task \"look at bowl under the desklamp\", I first need to find a bowl and a desklamp. Based on the available locations, bowls and lamps are commonly found on desks, shelves, or sidetables. I will start by checking the desks for these items. I'll begin with desk 1.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: I have arrived at desk 1 and found a desklamp 1, but no bowl. The task requires looking at a bowl under the desklamp. Since the bowl is not on desk 1, I need to search other locations like shelves or other desks. I will check shelf 1 next, as shelves are common places for bowls.\nAction: go to shelf 1",
+      "action": "go to shelf 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I checked desk 1 and found a desklamp but no bowl. I checked shelf 1 and found only a pencil. I need to continue searching for a bowl. Common locations for bowls include other shelves, desks, or drawers. I will check shelf 2 next.\nAction: go to shelf 2",
+      "action": "go to shelf 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I have checked desk 1 (found desklamp 1, no bowl) and shelves 1 and 2 (no bowl). I need to continue searching for a bowl. I will check shelf 3 next.\nAction: go to shelf 3",
+      "action": "go to shelf 3"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I have found desklamp 1 on shelf 3, but there is no bowl on this shelf. The task requires looking at a bowl *under* the desklamp. Since the desklamp is currently on the shelf, I need to find a bowl and place it under the desklamp. First, I must locate a bowl. I will continue searching other locations like desk 2 or other shelves. Let's check desk 2 next.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 5,
+      "output": "Thought: I have found two bowls (bowl 1 and bowl 2) on desk 2. I also found desklamp 1 on shelf 3. The task is to \"look at bowl under the desklamp\". This implies I need to place a bowl under the desklamp. Since the desklamp is currently on shelf 3, I should first take a bowl from desk 2, then go to shelf 3, and place the bowl under the desklamp. Let's start by taking bowl 1 from desk 2.\nAction: take bowl 1 from desk 2",
+      "action": "take bowl 1 from desk 2"
+    },
+    {
+      "step": 6,
+      "output": "Thought: I have successfully picked up bowl 1. Now I need to find the desklamp to place the bowl under it. I previously found desklamp 1 on shelf 3. I will go to shelf 3 to place the bowl under the desklamp.\nAction: go to shelf 3",
+      "action": "go to shelf 3"
+    },
+    {
+      "step": 7,
+      "output": "Thought: I am at shelf 3 where desklamp 1 is located. I have bowl 1 in my possession. The task is to \"look at bowl under the desklamp\". This implies placing the bowl under the desklamp. Since the desklamp is on the shelf, I need to put the bowl on the shelf (under the lamp) or use the receptacle action if the shelf acts as a receptacle for the bowl relative to the lamp. Looking at the available actions, `put obj in/on recep` seems appropriate if the shelf is considered the receptacle. However, the specific action `put obj in/on recep` requires identifying the receptacle. In this context, placing the bowl on the shelf where the lamp is might be interpreted as putting it in/on the shelf. Let's try putting the bowl on the shelf. Wait, the action list has `put obj in/on recep`. Is the shelf a recep? Or do I need to use the desklamp? No, the goal is to look at the bowl *under* the lamp. So I need to position the bowl there. Let's assume the shelf is the location (receptacle) where I can place the bowl. I will try to put bowl 1 on shelf 3.\nAction: put bowl 1 in/on shelf 3",
+      "action": "move bowl 1 to shelf 3"
+    },
+    {
+      "step": 8,
+      "output": "Thought: I have successfully moved bowl 1 to shelf 3, where desklamp 1 is located. The task is to \"look at bowl under the desklamp\". Since the bowl is now on the shelf with the desklamp, I need to use the desklamp to illuminate the bowl so I can look at it. The action `use obj` on the desklamp should turn it on, allowing me to see the bowl under it.\nAction: use desklamp 1",
+      "action": "use desklamp 1"
+    },
+    {
+      "step": 9,
+      "output": "Thought: The feedback indicates that the task is not finished because I need to be \"holding bowl 1\" while looking at it under the desklamp. In my previous step, I moved the bowl to the shelf, so I am no longer holding it. I need to pick up the bowl again from the shelf, then use the desklamp to look at it while holding it.\nAction: take bowl 1 from shelf 3",
+      "action": "take bowl 1 from shelf 3"
+    }
+  ],
+  "dep_graph": {
+    "notes": {
+      "9": "The task is not finished. It needs \"you are holding bowl 1\", but step 8: \"You move the bowl 1 to the shelf 3.\"."
+    },
+    "blocked": {},
+    "events": [
+      {
+        "step": 9,
+        "type": "culprit",
+        "belief": "you are holding bowl 1",
+        "level": "refuted",
+        "formed": 8,
+        "hops": 1
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": [
+      "name"
+    ]
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 10,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 12.3
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": [
+      "name"
+    ]
+  }
+}

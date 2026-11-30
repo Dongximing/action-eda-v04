@@ -1,0 +1,431 @@
+{
+  "id": "u111",
+  "family": "pick_heat_then_place_in_recep",
+  "game": "pick_heat_then_place_in_recep-Mug-None-CoffeeMachine-10/trial_T20190907_171850_960211/game.tw-pddl",
+  "task": "heat some mug and put it in coffeemachine.",
+  "arm": "react_dep_graph_t1536",
+  "won": true,
+  "steps": 31,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1."
+    },
+    {
+      "id": "r1",
+      "action": "open fridge 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r2",
+      "action": "go to fridge 1",
+      "observation": "You arrive at fridge 1. The fridge 1 is closed."
+    },
+    {
+      "id": "r3",
+      "action": "open fridge 1",
+      "observation": "You open the fridge 1. The fridge 1 is open. In it, you see a apple 1, a cup 2, a lettuce 1, a pan 1, and a tomato 1."
+    },
+    {
+      "id": "r4",
+      "action": "take cup 2 from fridge 1",
+      "observation": "You pick up the cup 2 from the fridge 1."
+    },
+    {
+      "id": "r5",
+      "action": "go to coffeemachine 1",
+      "observation": "You arrive at coffeemachine 1. On the coffeemachine 1, you see nothing."
+    },
+    {
+      "id": "r6",
+      "action": "heat cup 2 with coffeemachine 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r7",
+      "action": "go to cabinet 1",
+      "observation": "You arrive at cabinet 1. On the cabinet 1, you see a peppershaker 2."
+    },
+    {
+      "id": "r8",
+      "action": "go to cabinet 2",
+      "observation": "You arrive at cabinet 2. The cabinet 2 is closed."
+    },
+    {
+      "id": "r9",
+      "action": "open cabinet 2",
+      "observation": "You open the cabinet 2. The cabinet 2 is open. In it, you see nothing."
+    },
+    {
+      "id": "r10",
+      "action": "go to cabinet 3",
+      "observation": "You arrive at cabinet 3. On the cabinet 3, you see a cup 1, and a vase 1."
+    },
+    {
+      "id": "r11",
+      "action": "go to cabinet 4",
+      "observation": "You arrive at cabinet 4. On the cabinet 4, you see a peppershaker 1."
+    },
+    {
+      "id": "r12",
+      "action": "go to cabinet 5",
+      "observation": "You arrive at cabinet 5. The cabinet 5 is closed."
+    },
+    {
+      "id": "r13",
+      "action": "open cabinet 5",
+      "observation": "You open the cabinet 5. The cabinet 5 is open. In it, you see nothing."
+    },
+    {
+      "id": "r14",
+      "action": "go to cabinet 6",
+      "observation": "You arrive at cabinet 6. The cabinet 6 is closed."
+    },
+    {
+      "id": "r15",
+      "action": "open cabinet 6",
+      "observation": "You open the cabinet 6. The cabinet 6 is open. In it, you see a mug 1, and a soapbottle 2."
+    },
+    {
+      "id": "r16",
+      "action": "look",
+      "observation": "You are facing the cabinet 6. Next to it, you see nothing."
+    },
+    {
+      "id": "r17",
+      "action": "move cup 2 to fridge 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r18",
+      "action": "move cup 2 to cabinet 6",
+      "observation": "You move the cup 2 to the cabinet 6."
+    },
+    {
+      "id": "r19",
+      "action": "take mug 1 from cabinet 6",
+      "observation": "You pick up the mug 1 from the cabinet 6."
+    },
+    {
+      "id": "r20",
+      "action": "go to coffeemachine 1",
+      "observation": "You arrive at coffeemachine 1. On the coffeemachine 1, you see nothing."
+    },
+    {
+      "id": "r21",
+      "action": "heat mug 1 with coffeemachine 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r22",
+      "action": "go to microwave 1",
+      "observation": "You arrive at microwave 1. The microwave 1 is closed."
+    },
+    {
+      "id": "r23",
+      "action": "open microwave 1",
+      "observation": "You open the microwave 1. The microwave 1 is open. In it, you see a egg 1, and a potato 1."
+    },
+    {
+      "id": "r24",
+      "action": "move mug 1 to microwave 1",
+      "observation": "You move the mug 1 to the microwave 1."
+    },
+    {
+      "id": "r25",
+      "action": "look",
+      "observation": "You are facing the microwave 1. Next to it, you see nothing."
+    },
+    {
+      "id": "r26",
+      "action": "take mug 1 from microwave 1",
+      "observation": "You pick up the mug 1 from the microwave 1."
+    },
+    {
+      "id": "r27",
+      "action": "heat egg 2 with microwave 1\" -> \"Observation: You heat the egg 2 using the microwave 1.\" The agent was holding the egg. So holding is fine. Why did it fail for the coffeemachine? \"Check: This failed. It relies on 'a coffeemachine can heat things'... which no feedback supports\". So the coffeemachine cannot heat. The microwave *did* have items inside (egg, potato). Maybe I need to put the mug in the microwave, close it, and then heat? But the action list doesn't have \"close microwave\". It has \"close recep\". Is microwave a recep? Yes. So: Put mug in microwave, close microwave, heat mug with microwave? But the \"heat\" action usually takes the object and the receptacle. If I put the mug in the microwave, I am not holding it. Then \"heat mug 1 with microwave 1\" might work if the system knows the mug is inside. Let's try putting the mug in the microwave again, then closing it, then heating. But wait, I just took it out. Let's put it back in. Action: put mug 1 in/on microwave 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r28",
+      "action": "go to microwave 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r29",
+      "action": "heat mug 1 with microwave 1",
+      "observation": "You heat the mug 1 using the microwave 1."
+    },
+    {
+      "id": "r30",
+      "action": "go to coffeemachine 1",
+      "observation": "You arrive at coffeemachine 1. On the coffeemachine 1, you see nothing."
+    },
+    {
+      "id": "r31",
+      "action": "move mug 1 to coffeemachine 1",
+      "observation": "You move the mug 1 to the coffeemachine 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task, I need to find a mug, heat it, and then put it in the coffeemachine. Mugs are commonly found in the fridge, cabinets, or on countertops. I will start by checking the fridge 1 to see if there is a mug inside.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: The previous action \"open fridge 1\" failed because I am not currently at the fridge. I need to move to the fridge first before I can interact with it. I will go to the fridge 1.\nAction: go to fridge 1",
+      "action": "go to fridge 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I have arrived at fridge 1 and it is closed. Since mugs are often stored in the fridge, I should open it to check for a mug.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I found a cup 2 in the fridge 1. Although the task asks for a \"mug\", a \"cup\" is likely the intended object in this context. I need to take the cup from the fridge first before I can heat it.\nAction: take cup 2 from fridge 1",
+      "action": "take cup 2 from fridge 1"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I have successfully taken the cup 2 from the fridge. The task requires heating the mug (cup) and then putting it in the coffeemachine. Since I am currently holding the cup, I need to move to the coffeemachine to perform the heating action.\nAction: go to coffeemachine 1",
+      "action": "go to coffeemachine 1"
+    },
+    {
+      "step": 5,
+      "output": "Thought: I am now at the coffeemachine 1 holding the cup 2. The task requires heating the mug (cup) and putting it in the coffeemachine. Since the cup is already in my hand and I am at the coffeemachine, I should first heat the cup using the coffeemachine. After heating, I will put it in/on the coffeemachine.\nAction: heat cup 2 with coffeemachine 1",
+      "action": "heat cup 2 with coffeemachine 1"
+    },
+    {
+      "step": 6,
+      "output": "Thought: The previous attempt to heat \"cup 2\" failed because the task specifically requires a \"mug\", and \"cup 2\" is not confirmed to be a mug. I need to search for an actual \"mug\" in the environment. Common places for mugs include the fridge, cabinets, or countertops. I have already checked the fridge and found a \"cup\" but no \"mug\". I will now check the cabinets. I'll start with cabinet 1.\nAction: go to cabinet 1",
+      "action": "go to cabinet 1"
+    },
+    {
+      "step": 7,
+      "output": "Thought: I am at cabinet 1 and see a peppershaker 2, but no mug. I need to continue searching for a mug. I will check the next cabinet, cabinet 2.\nAction: go to cabinet 2",
+      "action": "go to cabinet 2"
+    },
+    {
+      "step": 8,
+      "output": "Thought: I am at cabinet 2 and it is closed. I need to open it to check if there is a mug inside.\nAction: open cabinet 2",
+      "action": "open cabinet 2"
+    },
+    {
+      "step": 9,
+      "output": "Thought: Cabinet 2 is empty. I need to continue searching for a mug. I will check cabinet 3 next.\nAction: go to cabinet 3",
+      "action": "go to cabinet 3"
+    },
+    {
+      "step": 10,
+      "output": "Thought: I am at cabinet 3 and see a cup 1 and a vase 1, but no mug. I need to continue searching. I will check cabinet 4 next.\nAction: go to cabinet 4",
+      "action": "go to cabinet 4"
+    },
+    {
+      "step": 11,
+      "output": "Thought: I am at cabinet 4 and see a peppershaker 1, but no mug. I need to continue searching for a mug. I will check cabinet 5 next.\nAction: go to cabinet 5",
+      "action": "go to cabinet 5"
+    },
+    {
+      "step": 12,
+      "output": "Thought: I am at cabinet 5 and it is closed. I need to open it to check if there is a mug inside.\nAction: open cabinet 5",
+      "action": "open cabinet 5"
+    },
+    {
+      "step": 13,
+      "output": "Thought: Cabinet 5 is empty. I need to continue searching for a mug. I will check cabinet 6 next.\nAction: go to cabinet 6",
+      "action": "go to cabinet 6"
+    },
+    {
+      "step": 14,
+      "output": "Thought: I am at cabinet 6 and it is closed. I need to open it to check if there is a mug inside.\nAction: open cabinet 6",
+      "action": "open cabinet 6"
+    },
+    {
+      "step": 15,
+      "output": "Thought: I found a mug 1 in cabinet 6. Now I need to take it. After taking it, I will need to heat it and then put it in the coffeemachine.\nAction: take mug 1 from cabinet 6",
+      "action": "take mug 1 from cabinet 6",
+      "blocked": "Not run: it needs \"your hands are empty\", but you are holding cup 2 (step 4).",
+      "ran_instead": "look"
+    },
+    {
+      "step": 16,
+      "output": "Thought: I am currently holding cup 2, which prevents me from taking mug 1. I need to put cup 2 somewhere first to free my hands. I can put it back in the fridge 1 where I found it earlier.\nAction: put cup 2 in/on fridge 1",
+      "action": "move cup 2 to fridge 1"
+    },
+    {
+      "step": 17,
+      "output": "Thought: I am currently at cabinet 6 holding cup 2. I need to put cup 2 somewhere to free my hands so I can take mug 1. Since I am already at cabinet 6, I can put cup 2 back into cabinet 6.\nAction: put cup 2 in/on cabinet 6",
+      "action": "move cup 2 to cabinet 6"
+    },
+    {
+      "step": 18,
+      "output": "Thought: I have successfully put cup 2 back in cabinet 6, so my hands are now empty. I am still at cabinet 6 where I found mug 1. Now I can take mug 1.\nAction: take mug 1 from cabinet 6",
+      "action": "take mug 1 from cabinet 6"
+    },
+    {
+      "step": 19,
+      "output": "Thought: I have successfully taken mug 1 from cabinet 6. The task requires heating the mug and then putting it in the coffeemachine. I am currently at cabinet 6 holding the mug. I need to move to the coffeemachine to perform the heating action.\nAction: go to coffeemachine 1",
+      "action": "go to coffeemachine 1"
+    },
+    {
+      "step": 20,
+      "output": "Thought: I am now at coffeemachine 1 holding mug 1. The task requires heating the mug and then putting it in the coffeemachine. Since I am holding the mug and at the coffeemachine, I should first heat the mug using the coffeemachine.\nAction: heat mug 1 with coffeemachine 1",
+      "action": "heat mug 1 with coffeemachine 1"
+    },
+    {
+      "step": 21,
+      "output": "Thought: The previous attempt to heat the mug with the coffeemachine failed, indicating that the coffeemachine is not the correct object for heating. I need to find another appliance that can heat objects, such as a microwave or a stoveburner. I will check the microwave first.\nAction: go to microwave 1",
+      "action": "go to microwave 1"
+    },
+    {
+      "step": 22,
+      "output": "Thought: I am at microwave 1 and it is closed. To heat the mug, I need to open the microwave first.\nAction: open microwave 1",
+      "action": "open microwave 1"
+    },
+    {
+      "step": 23,
+      "output": "Thought: I have opened the microwave 1 and found an egg 1 and a potato 1, but no mug. The task requires heating a mug. Since the microwave is open and I am holding the mug 1, I should try to heat the mug inside the microwave. However, the action list specifies \"heat obj with recep\", which implies placing the object in the receptacle first or the action itself handles the placement. Let's try to heat the mug with the microwave directly. If that fails, I might need to check if there's a specific way to place it, but \"heat\" is the primary action for heating. Wait, looking at the available actions, there is no \"put obj in/on\" for the microwave specifically listed as a separate step before heating in the same way, but usually, you put it in then heat. However, the action list has \"heat obj with recep\". Let's try that. If it fails because the mug isn't inside, I might need to look for a \"put\" action, but the list only has \"put obj in/on recep\". Ah, I see \"put obj in/on recep\" is available. So I should probably put the mug in the microwave first, then heat it. But I am holding the mug. The action \"put obj in/on recep\" requires me to be at the recep. I am at microwave 1. So I can put the mug in the microwave.\nAction: put mug 1 in/on microwave 1",
+      "action": "move mug 1 to microwave 1"
+    },
+    {
+      "step": 24,
+      "output": "Thought: I have successfully placed the mug 1 inside the microwave 1. Now I need to heat it using the microwave to fulfill the task requirement.\nAction: heat mug 1 with microwave 1",
+      "action": "heat mug 1 with microwave 1",
+      "blocked": "Not run: it needs \"you are holding mug 1\", but step 24: \"You move the mug 1 to the microwave 1.\".",
+      "ran_instead": "look"
+    },
+    {
+      "step": 25,
+      "output": "Thought: The system indicates that I am no longer holding the mug 1 because I moved it to the microwave 1 in the previous step. To heat the mug, I need to be holding it again. I should take the mug 1 from the microwave 1 first.\nAction: take mug 1 from microwave 1",
+      "action": "take mug 1 from microwave 1"
+    },
+    {
+      "step": 26,
+      "output": "Thought: I have taken the mug 1 from the microwave 1, so I am holding it again. The task requires heating the mug and then putting it in the coffeemachine. Since the microwave is not working for heating (as indicated by the previous failure), I need to find another way to heat the mug. However, looking at the available actions, \"heat obj with recep\" is the only heating action. The previous attempt with the coffeemachine failed, and the microwave didn't work either when I tried to heat it while holding the mug (or perhaps the system logic requires the object to be inside). Let's re-evaluate. The task says \"heat some mug\". Maybe the coffeemachine *can* heat things but I need to put the mug *in* it first? The action list has \"put obj in/on recep\". I can put the mug in the coffeemachine, then heat it? Or maybe the \"heat\" action implies the object is already in the receptacle? In the example, the agent heated the egg *with* the microwave after taking it, but the egg was likely placed inside or the action handled it. Wait, in the example: \"Action: heat egg 2 with microwave 1\" -> \"Observation: You heat the egg 2 using the microwave 1.\" The agent was holding the egg. So holding is fine. Why did it fail for the coffeemachine? \"Check: This failed. It relies on 'a coffeemachine can heat things'... which no feedback supports\". So the coffeemachine cannot heat. The microwave *did* have items inside (egg, potato). Maybe I need to put the mug in the microwave, close it, and then heat? But the action list doesn't have \"close microwave\". It has \"close recep\". Is microwave a recep? Yes. So: Put mug in microwave, close microwave, heat mug with microwave? But the \"heat\" action usually takes the object and the receptacle. If I put the mug in the microwave, I am not holding it. Then \"heat mug 1 with microwave 1\" might work if the system knows the mug is inside. Let's try putting the mug in the microwave again, then closing it, then heating. But wait, I just took it out. Let's put it back in.\nAction: put mug 1 in/on microwave 1",
+      "action": "heat egg 2 with microwave 1\" -> \"Observation: You heat the egg 2 using the microwave 1.\" The agent was holding the egg. So holding is fine. Why did it fail for the coffeemachine? \"Check: This failed. It relies on 'a coffeemachine can heat things'... which no feedback supports\". So the coffeemachine cannot heat. The microwave *did* have items inside (egg, potato). Maybe I need to put the mug in the microwave, close it, and then heat? But the action list doesn't have \"close microwave\". It has \"close recep\". Is microwave a recep? Yes. So: Put mug in microwave, close microwave, heat mug with microwave? But the \"heat\" action usually takes the object and the receptacle. If I put the mug in the microwave, I am not holding it. Then \"heat mug 1 with microwave 1\" might work if the system knows the mug is inside. Let's try putting the mug in the microwave again, then closing it, then heating. But wait, I just took it out. Let's put it back in. Action: put mug 1 in/on microwave 1"
+    },
+    {
+      "step": 27,
+      "output": "Thought: The action \"put mug 1 in/on microwave 1\" failed, likely because I am not currently at the microwave 1. I am currently at the location where I took the mug from (which was cabinet 6, but I moved to microwave 1 to open it, then took the mug, so I am likely still near the microwave or wherever I am holding it). Wait, the last successful action was \"take mug 1 from microwave 1\". The observation didn't specify location change, but typically \"take\" happens where you are. I was at microwave 1 when I opened it, then took the mug. So I should be at microwave 1. However, the \"put\" action failed. Let's re-read the error: \"Nothing happens\". This often means the preconditions aren't met. Maybe I need to be *at* the microwave to put something *in* it? I am at microwave 1. Why did it fail? Perhaps the mug is already considered \"in\" the microwave from the previous step? No, I took it out. Maybe the system requires me to be at the specific receptacle location. I am at microwave 1. Let's try again. Or maybe I need to close the microwave first? No, usually you put in then close. Wait, if I put it in, the observation should say \"You move the mug 1 to the microwave 1\". It said \"Nothing happens\". This implies I am not at the microwave 1. When I did \"take mug 1 from microwave 1\", did I move away? The previous turn I was at microwave 1. I opened it, then took the mug. I should still be there. Is it possible the \"take\" action moved me? Unlikely. Let's check the available actions again. \"put obj in/on recep\". Maybe I need to go to the microwave explicitly again to ensure I am at the correct location for the \"put\" action.\nAction: go to microwave 1",
+      "action": "go to microwave 1"
+    },
+    {
+      "step": 28,
+      "output": "Thought: The action \"go to microwave 1\" resulted in \"Nothing happens\", which is strange because I should be able to move to an object. This might imply I am already at the microwave 1, or there's a state issue. However, the previous \"put\" action failed, likely because I wasn't considered \"at\" the microwave for the purpose of that action, or the mug wasn't in a state to be put in. Let's reconsider the task: \"heat some mug and put it in coffeemachine\". The coffeemachine failed to heat. The microwave is the alternative heater. I have the mug 1. I need to heat it. In the example, the agent heated the egg *with* the microwave while holding it. Why did that fail for the coffeemachine? The check said \"a coffeemachine can heat things\" is not supported. So the microwave *should* work. The issue with \"put mug 1 in/on microwave 1\" failing might be because I am not at the microwave. But \"go to microwave 1\" also failed. This suggests I might already be at the microwave 1. If I am already at the microwave 1, I should try to heat the mug directly with the microwave, as the example did with the egg. The example didn't put the egg in the microwave first; it just heated it. Let's try \"heat mug 1 with microwave 1\" again.\nAction: heat mug 1 with microwave 1",
+      "action": "heat mug 1 with microwave 1"
+    },
+    {
+      "step": 29,
+      "output": "Thought: I have successfully heated the mug 1 using the microwave 1. The next step in the task is to put the heated mug into the coffeemachine. I am currently holding the mug and need to move to the coffeemachine to perform the \"put\" action.\nAction: go to coffeemachine 1",
+      "action": "go to coffeemachine 1"
+    },
+    {
+      "step": 30,
+      "output": "Thought: I have arrived at the coffeemachine 1 and am holding the heated mug 1. The task requires me to put the mug in the coffeemachine. I will now perform the action to place the mug into the coffeemachine.\nAction: put mug 1 in/on coffeemachine 1",
+      "action": "move mug 1 to coffeemachine 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {
+      "1": "This failed. It needs \"you are at fridge 1\", which no feedback supports: you have not gone anywhere yet.",
+      "6": "This failed. It relies on \"cup 2 is the mug the task asks for\" (assumed at step 4), which no feedback supports: the task names \"mug\"; you took cup 2 at step 4, and no feedback says it is a mug. That is now ruled out.",
+      "17": "This failed. It needs \"you are at fridge 1\", which no feedback supports: the last place you arrived at is cabinet 6 (step 14).",
+      "21": "This failed. It relies on \"a coffeemachine can heat things\" (assumed at step 6), which no feedback supports: no coffeemachine has worked for heat yet. That is now ruled out."
+    },
+    "blocked": {
+      "16": {
+        "told": "Not run: it needs \"your hands are empty\", but you are holding cup 2 (step 4).",
+        "ran_instead": "look"
+      },
+      "25": {
+        "told": "Not run: it needs \"you are holding mug 1\", but step 24: \"You move the mug 1 to the microwave 1.\".",
+        "ran_instead": "look"
+      }
+    },
+    "events": [
+      {
+        "step": 1,
+        "type": "culprit",
+        "belief": "you are at fridge 1",
+        "level": "unsupported",
+        "formed": 1,
+        "hops": 1
+      },
+      {
+        "step": 6,
+        "type": "culprit",
+        "belief": "cup 2 is the mug the task asks for",
+        "level": "unsupported",
+        "formed": 4,
+        "hops": 1,
+        "ruled_out": true
+      },
+      {
+        "step": 16,
+        "type": "blocked",
+        "command": "take mug 1 from cabinet 6",
+        "belief": "your hands are empty",
+        "level": "refuted",
+        "instead": "look"
+      },
+      {
+        "step": 17,
+        "type": "culprit",
+        "belief": "you are at fridge 1",
+        "level": "unsupported",
+        "formed": 17,
+        "hops": 1
+      },
+      {
+        "step": 21,
+        "type": "culprit",
+        "belief": "a coffeemachine can heat things",
+        "level": "unsupported",
+        "formed": 6,
+        "hops": 1,
+        "ruled_out": true
+      },
+      {
+        "step": 25,
+        "type": "blocked",
+        "command": "heat mug 1 with microwave 1",
+        "belief": "you are holding mug 1",
+        "level": "refuted",
+        "instead": "look"
+      }
+    ],
+    "pointed_step": {},
+    "hops": null
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 31,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 54.0
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph"
+  }
+}

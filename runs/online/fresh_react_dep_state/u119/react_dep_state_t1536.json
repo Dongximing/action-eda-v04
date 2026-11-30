@@ -1,0 +1,357 @@
+{
+  "id": "u119",
+  "family": "pick_two_obj_and_place",
+  "game": "pick_two_obj_and_place-CD-None-Safe-308/trial_T20190907_051013_060265/game.tw-pddl",
+  "task": "find two cd and put them in safe.",
+  "arm": "react_dep_state_t1536",
+  "won": true,
+  "steps": 25,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 2, a desk 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, a safe 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1."
+    },
+    {
+      "id": "r1",
+      "action": "go to drawer 1",
+      "observation": "You arrive at drawer 1. The drawer 1 is closed."
+    },
+    {
+      "id": "r2",
+      "action": "open drawer 1",
+      "observation": "You open the drawer 1. The drawer 1 is open. In it, you see nothing."
+    },
+    {
+      "id": "r3",
+      "action": "go to drawer 2",
+      "observation": "You arrive at drawer 2. On the drawer 2, you see a pen 1, and a pencil 1."
+    },
+    {
+      "id": "r4",
+      "action": "open drawer 2",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r5",
+      "action": "go to drawer 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r6",
+      "action": "open drawer 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r7",
+      "action": "go to drawer 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r8",
+      "action": "open drawer 2",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r9",
+      "action": "take pen 1 from drawer 2",
+      "observation": "You pick up the pen 1 from the drawer 2."
+    },
+    {
+      "id": "r10",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a alarmclock 2, a bowl 1, a cd 1, a cellphone 1, a desklamp 1, and a mug 1."
+    },
+    {
+      "id": "r11",
+      "action": "look",
+      "observation": "You are facing the desk 1. Next to it, you see nothing."
+    },
+    {
+      "id": "r12",
+      "action": "move pen 1 to drawer 2",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r13",
+      "action": "move pen 1 to desk 1",
+      "observation": "You move the pen 1 to the desk 1."
+    },
+    {
+      "id": "r14",
+      "action": "take cd 1 from desk 1",
+      "observation": "You pick up the cd 1 from the desk 1."
+    },
+    {
+      "id": "r15",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a bowl 2, a cd 2, a keychain 2, a mug 3, a mug 2, and a pen 3."
+    },
+    {
+      "id": "r16",
+      "action": "look",
+      "observation": "You are facing the desk 2. Next to it, you see nothing."
+    },
+    {
+      "id": "r17",
+      "action": "move cd 1 to desk 2",
+      "observation": "You move the cd 1 to the desk 2."
+    },
+    {
+      "id": "r18",
+      "action": "take cd 2 from desk 2",
+      "observation": "You pick up the cd 2 from the desk 2."
+    },
+    {
+      "id": "r19",
+      "action": "go to safe 1",
+      "observation": "You arrive at safe 1. The safe 1 is closed."
+    },
+    {
+      "id": "r20",
+      "action": "open safe 1",
+      "observation": "You open the safe 1. The safe 1 is open. In it, you see nothing."
+    },
+    {
+      "id": "r21",
+      "action": "move cd 2 to safe 1",
+      "observation": "You move the cd 2 to the safe 1."
+    },
+    {
+      "id": "r22",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a bowl 2, a cd 1, a keychain 2, a mug 3, a mug 2, and a pen 3."
+    },
+    {
+      "id": "r23",
+      "action": "take cd 1 from desk 2",
+      "observation": "You pick up the cd 1 from the desk 2."
+    },
+    {
+      "id": "r24",
+      "action": "go to safe 1",
+      "observation": "You arrive at safe 1. The safe 1 is open. In it, you see a cd 2."
+    },
+    {
+      "id": "r25",
+      "action": "move cd 1 to safe 1",
+      "observation": "You move the cd 1 to the safe 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task, I need to find two CDs and put them in the safe. CDs are commonly found in drawers, desks, or shelves. I will start by checking the drawers, as they are a likely place for storage items like CDs. I'll begin with drawer 1.\nAction: go to drawer 1",
+      "action": "go to drawer 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: I am at drawer 1, but it is closed. I need to open it to see if there are any CDs inside.\nAction: open drawer 1",
+      "action": "open drawer 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: Drawer 1 is empty. I need to check other drawers for CDs. I will move to drawer 2 next.\nAction: go to drawer 2",
+      "action": "go to drawer 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I am at drawer 2, but it is closed and I can only see items on top of it (pen 1, pencil 1). I need to open it to check the inside for CDs.\nAction: open drawer 2",
+      "action": "open drawer 2"
+    },
+    {
+      "step": 4,
+      "output": "Thought: The action \"open drawer 2\" resulted in \"Nothing happened\", which suggests that either the drawer is already open or the action is invalid in this context. However, the previous observation said \"On the drawer 2, you see a pen 1, and a pencil 1\", implying I was standing at the closed drawer. Since \"open drawer 2\" failed, I should try to interact with the items on top of the drawer or move to the next location. Given the goal is to find CDs, and drawers are a likely place, I will try opening drawer 3 next.\nAction: go to drawer 3",
+      "action": "go to drawer 3"
+    },
+    {
+      "step": 5,
+      "output": "Thought: The action \"go to drawer 3\" resulted in \"Nothing happened\", which is unexpected as I should be able to move to the next drawer. This might indicate that the environment state hasn't updated correctly or there's a specific condition I'm missing. However, since I need to find CDs, and I haven't found any yet, I should try to interact with the items I saw on drawer 2 (pen 1, pencil 1) or try to open drawer 3 again if the previous \"go\" action failed to position me there. But wait, the available actions don't include \"take\" from a surface unless I'm holding something or it's a specific interaction. Let's re-evaluate. I was at drawer 2, saw items on top. Maybe I need to \"take\" an object first? No, the goal is CDs. Let's try to open drawer 3 directly since \"go\" failed.\nAction: open drawer 3",
+      "action": "open drawer 3"
+    },
+    {
+      "step": 6,
+      "output": "Thought: The previous action \"open drawer 3\" failed because I am currently at drawer 2, not drawer 3. I need to first move to drawer 3 before I can interact with it.\nAction: go to drawer 3",
+      "action": "go to drawer 3"
+    },
+    {
+      "step": 7,
+      "output": "Thought: The action \"go to drawer 3\" resulted in \"Nothing happened\", which is strange since I was at drawer 2. Looking back at the observation for drawer 2, it said \"On the drawer 2, you see a pen 1, and a pencil 1\". This implies I am standing at the location of drawer 2. Perhaps the environment considers \"drawer 2\" as the location, and \"drawer 3\" is a different object I need to navigate to, but the \"go\" action isn't triggering a state change. Let's re-examine the available actions. Maybe I need to interact with the items on drawer 2 first? No, the goal is CDs. Let's try to open drawer 2 again, maybe it wasn't fully open or the state reset? Wait, the previous \"open drawer 2\" said \"Nothing happens\". This is confusing. Let's try a different approach. Maybe I should check the desks or shelves? But I haven't found a CD yet. Let's try to \"open drawer 2\" again to see if the state allows it now, or perhaps the \"go\" action to drawer 3 is failing because I need to be at a specific spot. Actually, looking at the pattern, maybe I should try to \"take\" an object from drawer 2? No, I can't take what I don't see inside. Let's try to \"open drawer 2\" one more time, assuming the previous failure was a glitch or I need to confirm the state. If that fails, I will try to go to a desk.\nAction: open drawer 2",
+      "action": "open drawer 2"
+    },
+    {
+      "step": 8,
+      "output": "Thought: The action \"open drawer 2\" failed again with \"Nothing happens\". This suggests that either the drawer is already considered open (despite the previous observation saying it was closed and I saw items on top) or the action is invalid in the current state. Since I cannot open drawer 2 and \"go to drawer 3\" also failed previously (likely because I wasn't positioned correctly or the environment logic requires a specific sequence), I should try to interact with the items visible on drawer 2. The observation mentioned \"a pen 1, and a pencil 1\" on drawer 2. Perhaps I need to \"take\" one of these to trigger a state change or simply to clear the way, though the goal is CDs. However, looking at the available actions, \"take obj from recep\" is an option. But wait, the items are *on* the drawer, not *in* it. The action list has \"take obj from recep\". Is the drawer the receptacle? Yes. But the items are on top. Let's re-read the observation: \"On the drawer 2, you see...\". Usually, \"take from\" implies taking from inside or the surface. Let's try to take the pen 1 from drawer 2. If that works, it might confirm my location. Alternatively, maybe I need to \"go to\" a different location first. Let's try taking the pen 1 from drawer 2.\nAction: take pen 1 from drawer 2",
+      "action": "take pen 1 from drawer 2"
+    },
+    {
+      "step": 9,
+      "output": "Thought: I successfully picked up the pen 1 from drawer 2. Now I am holding the pen. My goal is to find two CDs and put them in the safe. Since I am currently at drawer 2 and holding an object, I need to move to another location to search for CDs. Desks and shelves are common places for CDs. I will try to go to desk 1 next.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 10,
+      "output": "Thought: I have arrived at desk 1 and found a cd 1 on the desk. This is the first CD I need. I should take it. After taking it, I will need to find a second CD and then put both in the safe.\nAction: take cd 1 from desk 1",
+      "action": "take cd 1 from desk 1",
+      "blocked": "Not run: it needs \"your hands are empty\", but you are holding pen 1 (step 9).",
+      "ran_instead": "look"
+    },
+    {
+      "step": 11,
+      "output": "Thought: I am currently holding the pen 1, which prevents me from taking the cd 1 from desk 1. I need to put the pen 1 somewhere first to free my hands. I can put it back on the drawer 2 where I found it, or in the safe (though the safe is the final destination for CDs, putting the pen there might be okay, but drawer 2 is closer). Let's put the pen 1 back on drawer 2.\nAction: put pen 1 in/on drawer 2",
+      "action": "move pen 1 to drawer 2"
+    },
+    {
+      "step": 12,
+      "output": "Thought: I am currently at desk 1, holding the pen 1. I need to put the pen 1 down to free my hands so I can take the cd 1. Since I am at desk 1, I should put the pen 1 on the desk 1 where I am currently located.\nAction: put pen 1 in/on desk 1",
+      "action": "move pen 1 to desk 1"
+    },
+    {
+      "step": 13,
+      "output": "Thought: I have successfully put the pen 1 on desk 1, so my hands are now empty. I can now take the cd 1 from desk 1.\nAction: take cd 1 from desk 1",
+      "action": "take cd 1 from desk 1"
+    },
+    {
+      "step": 14,
+      "output": "Thought: I have successfully picked up cd 1. Now I need to find a second CD. Common places for CDs include desks, shelves, and drawers. I am currently at desk 1. I will check desk 2 next to see if there is another CD there.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 15,
+      "output": "Thought: I have arrived at desk 2 and found a cd 2 on the desk. This is the second CD I need. Since my hands are empty (I put the pen 1 on desk 1 earlier and took cd 1), I can now take cd 2. After taking it, I will need to put both CDs into the safe.\nAction: take cd 2 from desk 2",
+      "action": "take cd 2 from desk 2",
+      "blocked": "Not run: it needs \"your hands are empty\", but you are holding cd 1 (step 14).",
+      "ran_instead": "look"
+    },
+    {
+      "step": 16,
+      "output": "Thought: I am currently holding cd 1, which prevents me from taking cd 2 from desk 2. I need to put cd 1 somewhere first to free my hands. I can put it on the desk 2 where I am currently located, or keep it and put it in the safe later. Since I need to take cd 2 first, I will put cd 1 on desk 2.\nAction: put cd 1 in/on desk 2",
+      "action": "move cd 1 to desk 2"
+    },
+    {
+      "step": 17,
+      "output": "Thought: I have successfully put cd 1 on desk 2, so my hands are now empty. I can now take cd 2 from desk 2. After taking it, I will have both CDs and need to put them in the safe.\nAction: take cd 2 from desk 2",
+      "action": "take cd 2 from desk 2"
+    },
+    {
+      "step": 18,
+      "output": "Thought: I have successfully picked up cd 2. Now I am holding both cd 1 and cd 2 (or just cd 2 if the previous put action didn't count as holding, but logically I need to put them in the safe). Wait, the observation says \"You pick up the cd 2\", implying I was holding nothing before. But I put cd 1 on desk 2. So now I have cd 2 in hand. I need to put both CDs into the safe. First, I need to go to the safe.\nAction: go to safe 1",
+      "action": "go to safe 1"
+    },
+    {
+      "step": 19,
+      "output": "Thought: I have arrived at safe 1, but it is closed. I need to open it before I can put the CDs inside. I am currently holding cd 2 (and presumably cd 1 is on desk 2, but the task is to put \"two cd\" in the safe, so I need to get both in there eventually. However, I can only hold one item at a time based on the error messages earlier. Let's first open the safe.\nAction: open safe 1",
+      "action": "open safe 1"
+    },
+    {
+      "step": 20,
+      "output": "Thought: I have opened the safe 1 and it is empty. I am currently holding cd 2. I need to put cd 2 into the safe first. After that, I will need to go back to desk 2 to retrieve cd 1 (which I put there earlier) and then put it in the safe as well.\nAction: put cd 2 in/on safe 1",
+      "action": "move cd 2 to safe 1"
+    },
+    {
+      "step": 21,
+      "output": "Thought: I have successfully put cd 2 into the safe 1. Now I need to find the second CD (cd 1) which I previously moved to desk 2. I need to go back to desk 2, take cd 1, and then put it into the safe 1.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 22,
+      "output": "Thought: I have arrived at desk 2 and can see cd 1 on the desk. My hands are empty now. I need to take cd 1 and then put it into the safe 1 to complete the task.\nAction: take cd 1 from desk 2",
+      "action": "take cd 1 from desk 2"
+    },
+    {
+      "step": 23,
+      "output": "Thought: I have picked up cd 1. Now I need to go to the safe 1 to put this second CD inside, completing the task of putting two CDs in the safe.\nAction: go to safe 1",
+      "action": "go to safe 1"
+    },
+    {
+      "step": 24,
+      "output": "Thought: I have arrived at safe 1, which is open and already contains cd 2. I am currently holding cd 1. To complete the task of putting two CDs in the safe, I need to put cd 1 into the safe.\nAction: put cd 1 in/on safe 1",
+      "action": "move cd 1 to safe 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {
+      "6": "This failed. It needs \"you are at drawer 3\", which no feedback supports: the last place you arrived at is drawer 2 (step 3).",
+      "12": "This failed. It needs \"you are at drawer 2\", which no feedback supports: the last place you arrived at is desk 1 (step 10)."
+    },
+    "blocked": {
+      "11": {
+        "told": "Not run: it needs \"your hands are empty\", but you are holding pen 1 (step 9).",
+        "ran_instead": "look"
+      },
+      "16": {
+        "told": "Not run: it needs \"your hands are empty\", but you are holding cd 1 (step 14).",
+        "ran_instead": "look"
+      }
+    },
+    "events": [
+      {
+        "step": 6,
+        "type": "culprit",
+        "belief": "you are at drawer 3",
+        "level": "unsupported",
+        "formed": 6,
+        "hops": 1
+      },
+      {
+        "step": 11,
+        "type": "blocked",
+        "command": "take cd 1 from desk 1",
+        "belief": "your hands are empty",
+        "level": "refuted",
+        "instead": "look"
+      },
+      {
+        "step": 12,
+        "type": "culprit",
+        "belief": "you are at drawer 2",
+        "level": "unsupported",
+        "formed": 12,
+        "hops": 1
+      },
+      {
+        "step": 16,
+        "type": "blocked",
+        "command": "take cd 2 from desk 2",
+        "belief": "your hands are empty",
+        "level": "refuted",
+        "instead": "look"
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": [
+      "assumptions"
+    ]
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 25,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 31.7
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": [
+      "assumptions"
+    ]
+  }
+}

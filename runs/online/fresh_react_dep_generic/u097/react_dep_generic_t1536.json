@@ -1,0 +1,325 @@
+{
+  "id": "u097",
+  "family": "pick_heat_then_place_in_recep",
+  "game": "pick_heat_then_place_in_recep-Apple-None-Fridge-10/trial_T20190906_182435_622538/game.tw-pddl",
+  "task": "heat some apple and put it in fridge.",
+  "arm": "react_dep_generic_t1536",
+  "won": true,
+  "steps": 20,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1."
+    },
+    {
+      "id": "r1",
+      "action": "open fridge 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r2",
+      "action": "go to countertop 1",
+      "observation": "You arrive at countertop 1. On the countertop 1, you see a pan 1, and a papertowelroll 1."
+    },
+    {
+      "id": "r3",
+      "action": "go to countertop 2",
+      "observation": "You arrive at countertop 2. On the countertop 2, you see a cellphone 2, a creditcard 1, a egg 1, a fork 1, a knife 2, a knife 1, a lettuce 2, a plate 3, a soapbottle 2, a statue 1, and a vase 1."
+    },
+    {
+      "id": "r4",
+      "action": "go to countertop 3",
+      "observation": "You arrive at countertop 3. On the countertop 3, you see a bread 1, a butterknife 1, a creditcard 3, a glassbottle 2, a houseplant 1, a lettuce 3, a pot 1, a spatula 1, and a statue 2."
+    },
+    {
+      "id": "r5",
+      "action": "open cabinet 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r6",
+      "action": "open fridge 1\". The available actions listed in the prompt description are generic: \"1. go to recep\", \"4. open recep\". But the example shows specific usage: \"open fridge 1\". This implies that the placeholders \"recep\" in the list are meant to be replaced by the actual object names (like \"fridge 1\", \"cabinet 1\") when constructing the action string. My previous attempts \"open fridge 1\" and \"open cabinet 1\" failed. Why? Maybe the fridge is already open? Or maybe the apple is in a drawer? Let's try opening a drawer. I'll try drawer 1. Action: open drawer 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r7",
+      "action": "open cabinet 2",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r8",
+      "action": "open cabinet 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r9",
+      "action": "open cabinet 4",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r10",
+      "action": "open cabinet 5",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r11",
+      "action": "open cabinet 6",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r12",
+      "action": "open drawer 2",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r13",
+      "action": "open drawer 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r14",
+      "action": "go to fridge 1",
+      "observation": "You arrive at fridge 1. The fridge 1 is closed."
+    },
+    {
+      "id": "r15",
+      "action": "open fridge 1",
+      "observation": "You open the fridge 1. The fridge 1 is open. In it, you see a apple 1, a bowl 3, a cup 2, a cup 1, a egg 3, a lettuce 1, a potato 2, a potato 1, and a tomato 1."
+    },
+    {
+      "id": "r16",
+      "action": "take apple 1 from fridge 1",
+      "observation": "You pick up the apple 1 from the fridge 1."
+    },
+    {
+      "id": "r17",
+      "action": "go to microwave 1",
+      "observation": "You arrive at microwave 1. The microwave 1 is closed."
+    },
+    {
+      "id": "r18",
+      "action": "heat apple 1 with microwave 1",
+      "observation": "You heat the apple 1 using the microwave 1."
+    },
+    {
+      "id": "r19",
+      "action": "go to fridge 1",
+      "observation": "You arrive at fridge 1. The fridge 1 is open. In it, you see a bowl 3, a cup 2, a cup 1, a egg 3, a lettuce 1, a potato 2, a potato 1, and a tomato 1."
+    },
+    {
+      "id": "r20",
+      "action": "move apple 1 to fridge 1",
+      "observation": "You move the apple 1 to the fridge 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task, I need to find an apple, heat it, and then put it in the fridge. First, I need to locate an apple. Apples are commonly found in fridges, cabinets, or on countertops. I will start by checking the fridge 1.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: The action \"open fridge 1\" resulted in \"Nothing happens\", which is unexpected since the fridge is listed in the environment. However, looking at the available actions, there is no specific \"open\" action for the fridge itself (only for \"recep\" which might be a generic term, but the specific objects are named like fridge 1). Wait, the available actions are: 1. go to recep, 2. take obj from recep, 3. put obj in/on recep, 4. open recep, 5. close recep, 6. use obj, 7. clean obj with recep, 8. heat obj with recep, 9. cool obj with recep. The term \"recep\" seems to be a placeholder or a specific object type not explicitly listed in the \"you see\" list, OR perhaps the fridge is considered a \"recep\" in the context of the action set? But usually, \"open fridge\" would be the action. Let's re-read the available actions carefully. They all use \"recep\". This suggests that in this specific environment setup, the receptacles (like fridge, cabinet, drawer) might be referred to as \"recep\" in the action commands, or I need to find an object that is a \"recep\". However, the standard interaction for a fridge is usually \"open fridge\". Since \"open fridge 1\" failed, maybe the fridge is already open? Or maybe I need to \"go to\" it first? No, \"go to\" is not an action. The actions are specific. Let's reconsider the \"Nothing happens\" on \"open fridge 1\". Perhaps the fridge is not a \"recep\" in the action schema, but the prompt says \"obj and recep correspond to objects and receptacles\". Maybe I should try to find the apple elsewhere first. Apples are often on countertops. Let's check countertop 1, 2, or 3. I will go to countertop 1 to look for an apple.\nAction: go to countertop 1",
+      "action": "go to countertop 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I am at countertop 1, but there is no apple here (only a pan and a papertowelroll). I need to continue searching for an apple. Common places for apples are other countertops, cabinets, or the fridge. Since the fridge didn't open with \"open fridge 1\" (perhaps it requires a different interaction or was already open/closed in a way that \"open\" didn't trigger, or maybe I need to check other locations first), I will check the other countertops next. I'll go to countertop 2.\nAction: go to countertop 2",
+      "action": "go to countertop 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I am at countertop 2, but there is no apple here (only a cellphone, creditcard, egg, fork, knife, lettuce, plate, soapbottle, statue, and vase). I need to continue searching for an apple. I will check countertop 3 next.\nAction: go to countertop 3",
+      "action": "go to countertop 3"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I have checked all three countertops (1, 2, and 3) and found no apple. The apple is likely inside a cabinet or the fridge. Since \"open fridge 1\" resulted in \"Nothing happened\", perhaps the fridge is not the correct receptacle to open directly, or I need to try a cabinet first. Let's try opening a cabinet to find the apple. I will start with cabinet 1.\nAction: open cabinet 1",
+      "action": "open cabinet 1"
+    },
+    {
+      "step": 5,
+      "output": "Thought: The action \"open cabinet 1\" resulted in \"Nothing happens\". This suggests that either the cabinet is already open, closed in a way that \"open\" doesn't trigger, or perhaps the available actions list \"open recep\" where \"recep\" is a specific term, but the environment description lists specific objects like \"cabinet 1\". However, looking at the available actions again: `1. go to recep`, `2. take obj from recep`, `3. put obj in/on recep`, `4. open recep`, `5. close recep`, `6. use obj`, `7. clean obj with recep`, `8. heat obj with recep`, `9. cool obj with recep`. The prompt says \"obj and recep correspond to objects and receptacles\". It is highly likely that in this specific environment's action space, the generic term \"recep\" is used in the action commands to refer to the specific receptacles found in the scene (like fridge, cabinet, drawer), OR the system expects me to use the specific name if it was provided in a different format, but here the actions are fixed strings like \"open recep\". Wait, the example used \"open fridge 1\". Let's re-read the example actions. In the example: \"Action: open fridge 1\". The available actions listed in the prompt description are generic: \"1. go to recep\", \"4. open recep\". But the example shows specific usage: \"open fridge 1\". This implies that the placeholders \"recep\" in the list are meant to be replaced by the actual object names (like \"fridge 1\", \"cabinet 1\") when constructing the action string. My previous attempts \"open fridge 1\" and \"open cabinet 1\" failed. Why? Maybe the fridge is already open? Or maybe the apple is in a drawer? Let's try opening a drawer. I'll try drawer 1.\nAction: open drawer 1",
+      "action": "open fridge 1\". The available actions listed in the prompt description are generic: \"1. go to recep\", \"4. open recep\". But the example shows specific usage: \"open fridge 1\". This implies that the placeholders \"recep\" in the list are meant to be replaced by the actual object names (like \"fridge 1\", \"cabinet 1\") when constructing the action string. My previous attempts \"open fridge 1\" and \"open cabinet 1\" failed. Why? Maybe the fridge is already open? Or maybe the apple is in a drawer? Let's try opening a drawer. I'll try drawer 1. Action: open drawer 1"
+    },
+    {
+      "step": 6,
+      "output": "Thought: The actions \"open fridge 1\", \"open cabinet 1\", and \"open drawer 1\" all resulted in \"Nothing happens\". This is strange. Let's re-evaluate the environment and the task. The task is to \"heat some apple and put it in fridge\". I haven't found an apple yet. I checked all countertops (1, 2, 3) and they didn't have apples. I tried opening fridge, cabinet 1, and drawer 1, but got no response. Maybe the apple is in another cabinet or drawer? Or perhaps the \"open\" action isn't the right one for these specific objects in this state? Wait, looking at the available actions again: `1. go to recep`, `2. take obj from recep`, `3. put obj in/on recep`, `4. open recep`, `5. close recep`, `6. use obj`, `7. clean obj with recep`, `8. heat obj with recep`, `9. cool obj with recep`. The example used \"open fridge 1\". If \"open fridge 1\" failed, maybe the fridge is already open? But I can't see inside if it's closed. Or maybe I need to \"go to\" the object first? But there is no \"go to\" action for specific objects, only \"go to recep\". Wait, the list of actions says \"go to recep\". In the example, the agent did \"go to countertop 1\", \"go to microwave 1\", etc. The action list provided in the prompt description seems to be a template where \"recep\" is a placeholder for the specific object name. So \"go to recep\" should be \"go to [object name]\". Similarly, \"open recep\" should be \"open [object name]\". I tried \"open fridge 1\", \"open cabinet 1\", \"open drawer 1\". All failed. Let's try other cabinets. There are cabinets 2, 3, 4, 5, 6. Maybe the apple is in one of them. I'll try opening cabinet 2.\nAction: open cabinet 2",
+      "action": "open cabinet 2"
+    },
+    {
+      "step": 7,
+      "output": "Thought: The actions \"open fridge 1\", \"open cabinet 1\", \"open drawer 1\", and \"open cabinet 2\" all resulted in \"Nothing happens\". This pattern suggests that either these receptacles are already open, or the \"open\" action is not the correct interaction for them in their current state, or perhaps the apple is not in these locations. Let's reconsider the search strategy. I have checked countertops 1, 2, and 3. I have tried opening fridge, cabinet 1, cabinet 2, and drawer 1. Maybe the apple is in another cabinet (3, 4, 5, 6) or another drawer (2, 3). Let's try opening cabinet 3.\nAction: open cabinet 3",
+      "action": "open cabinet 3"
+    },
+    {
+      "step": 8,
+      "output": "Thought: The \"open\" action on fridge 1, cabinet 1, cabinet 2, cabinet 3, and drawer 1 has consistently resulted in \"Nothing happens\". This suggests that either these receptacles are already open, or the \"open\" action is not applicable to them in their current state (perhaps they are closed but require a different interaction, or the system doesn't support opening them via this specific command format). However, I still need to find an apple. I have checked all three countertops. The apple must be inside one of the remaining receptacles: cabinet 4, cabinet 5, cabinet 6, drawer 2, or drawer 3. Let's try opening cabinet 4.\nAction: open cabinet 4",
+      "action": "open cabinet 4"
+    },
+    {
+      "step": 9,
+      "output": "Thought: The \"open\" action has failed for fridge 1, cabinet 1, cabinet 2, cabinet 3, and cabinet 4. This pattern suggests that either these receptacles are already open, or the \"open\" command is not the correct way to interact with them in this environment state. Since I still need to find an apple to complete the task, and I have checked all countertops (1, 2, 3) without success, the apple must be inside one of the remaining receptacles: cabinet 5, cabinet 6, drawer 2, or drawer 3. I will continue trying to open cabinets. Let's try opening cabinet 5.\nAction: open cabinet 5",
+      "action": "open cabinet 5"
+    },
+    {
+      "step": 10,
+      "output": "Thought: The \"open\" action has failed for fridge 1, cabinet 1, cabinet 2, cabinet 3, cabinet 4, and cabinet 5. This consistent failure suggests that either these receptacles are already open, or the \"open\" action is not the correct interaction for them in this environment. Since I still need to find an apple, and I have checked all countertops (1, 2, 3) without success, the apple must be inside one of the remaining receptacles: cabinet 6, drawer 2, or drawer 3. I will try opening cabinet 6 next.\nAction: open cabinet 6",
+      "action": "open cabinet 6"
+    },
+    {
+      "step": 11,
+      "output": "Thought: The \"open\" action has failed for all cabinets (1-6), the fridge, and the first drawer. This suggests that either these receptacles are already open, or the \"open\" action is not the correct interaction for them in this specific environment state. Since I still need to find an apple to complete the task, and I have checked all countertops (1, 2, 3) without success, the apple must be inside one of the remaining receptacles: drawer 2 or drawer 3. I will try opening drawer 2 next.\nAction: open drawer 2",
+      "action": "open drawer 2"
+    },
+    {
+      "step": 12,
+      "output": "Thought: The \"open\" action has failed for all cabinets (1-6), the fridge, and drawers 1 and 2. This consistent failure suggests that either these receptacles are already open, or the \"open\" action is not the correct interaction for them in this environment. Since I still need to find an apple, and I have checked all countertops (1, 2, 3) without success, the apple must be inside the last remaining receptacle: drawer 3. I will try opening drawer 3 next.\nAction: open drawer 3",
+      "action": "open drawer 3"
+    },
+    {
+      "step": 13,
+      "output": "Thought: The \"open\" action has failed for all receptacles (fridge, cabinets 1-6, drawers 1-3). This suggests that either they are already open, or the \"open\" action is not the correct interaction for them in this state. Since I still need to find an apple, and I have checked all countertops (1, 2, 3) without success, the apple must be inside one of the remaining receptacles. I have tried opening all cabinets and drawers. Let's reconsider the \"open\" action. Perhaps the receptacles are already open, and I need to \"go to\" them to see inside? But there is no \"go to\" action for specific objects like \"go to cabinet 1\". The available actions are \"go to recep\", \"take obj from recep\", etc. Maybe \"go to recep\" is the key. Let's try \"go to fridge 1\" to see if I can observe the contents without opening it (if it's already open). Or maybe I need to \"take\" an object directly if I know where it is? But I don't know where the apple is. Let's try \"go to fridge 1\" first to see if I can see inside.\nAction: go to fridge 1",
+      "action": "go to fridge 1"
+    },
+    {
+      "step": 14,
+      "output": "Thought: I arrived at fridge 1 and it is closed. The previous \"open fridge 1\" action resulted in \"Nothing happens\", which was strange. However, now that I am at the fridge, I can try to open it again. Perhaps the state changed or the previous command was misinterpreted. I need to open the fridge to look for the apple inside.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 15,
+      "output": "Thought: I found an apple 1 inside the fridge 1. Now I need to take it out. The next step is to take the apple from the fridge.\nAction: take apple 1 from fridge 1",
+      "action": "take apple 1 from fridge 1"
+    },
+    {
+      "step": 16,
+      "output": "Thought: I have successfully taken the apple 1 from the fridge. The task requires me to heat the apple and then put it in the fridge. Since I just took it out, I need to heat it first. The available heating method is the microwave. I need to go to the microwave and heat the apple.\nAction: go to microwave 1",
+      "action": "go to microwave 1"
+    },
+    {
+      "step": 17,
+      "output": "Thought: I am at the microwave 1, which is closed. I need to heat the apple 1 using the microwave. The action should be \"heat apple 1 with microwave 1\".\nAction: heat apple 1 with microwave 1",
+      "action": "heat apple 1 with microwave 1"
+    },
+    {
+      "step": 18,
+      "output": "Thought: I have successfully heated the apple 1. The task now requires me to put the heated apple into the fridge. I need to go to the fridge first, then put the apple inside.\nAction: go to fridge 1",
+      "action": "go to fridge 1"
+    },
+    {
+      "step": 19,
+      "output": "Thought: I am at the fridge 1, which is open. The apple 1 is currently in my possession (I took it out earlier). The task requires me to put the heated apple into the fridge. I will now perform the action to put the apple in the fridge.\nAction: put apple 1 in/on fridge 1",
+      "action": "move apple 1 to fridge 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {},
+    "blocked": {},
+    "events": [
+      {
+        "step": 1,
+        "type": "failure",
+        "what": "step 1 \"open fridge 1\" had no effect: the reply mentions none of fridge 1.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 5,
+        "type": "failure",
+        "what": "step 5 \"open cabinet 1\" had no effect: the reply mentions none of cabinet 1.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 6,
+        "type": "failure",
+        "what": "step 6 \"open fridge 1\". the available actions listed in the prompt description are generic: \"1. go to recep\", \"4. open recep\". but the example shows specific usage: \"open fridge 1\". this implies that the placeholders \"recep\" in the list are meant to be replaced by the actual object names (like \"fridge 1\", \"cabinet 1\") when constructing the action string. my previous attempts \"open fridge 1\" and \"open cabinet 1\" failed. why? maybe the fridge is already open? or maybe the apple is in a drawer? let's try opening a drawer. i'll try drawer 1. action: open drawer 1\" had no effect: the reply mentions none of fridge 1, cabinet 1, drawer 1.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 7,
+        "type": "failure",
+        "what": "step 7 \"open cabinet 2\" had no effect: the reply mentions none of cabinet 2.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 8,
+        "type": "failure",
+        "what": "step 8 \"open cabinet 3\" had no effect: the reply mentions none of cabinet 3.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 9,
+        "type": "failure",
+        "what": "step 9 \"open cabinet 4\" had no effect: the reply mentions none of cabinet 4.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 10,
+        "type": "failure",
+        "what": "step 10 \"open cabinet 5\" had no effect: the reply mentions none of cabinet 5.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 11,
+        "type": "failure",
+        "what": "step 11 \"open cabinet 6\" had no effect: the reply mentions none of cabinet 6.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 12,
+        "type": "failure",
+        "what": "step 12 \"open drawer 2\" had no effect: the reply mentions none of drawer 2.",
+        "candidates": [],
+        "culprit": null
+      },
+      {
+        "step": 13,
+        "type": "failure",
+        "what": "step 13 \"open drawer 3\" had no effect: the reply mentions none of drawer 3.",
+        "candidates": [],
+        "culprit": null
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": []
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 20,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 34.1
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": []
+  }
+}

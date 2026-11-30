@@ -1,0 +1,720 @@
+{
+ "from": "data/learned/checklist_v2.json",
+ "per_command": {
+  "go": {
+   "drafts": [
+    [
+     "Is the agent currently already at the place named in the command?",
+     "Does the environment record indicate the agent is already at the target location?",
+     "Has the agent already arrived at the place named in the command?",
+     "Is the object required for the task currently located at the place named in the command?",
+     "Is the current action sequence aligning with the required steps to complete the task?",
+     "Does the current action contribute to achieving the final task goal?"
+    ],
+    [
+     "Is the agent already at the location named in the 'go to' command?",
+     "Is the place named in the command a valid destination for the current task step?",
+     "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+     "Is the object required by the task currently located at the place named in the command?",
+     "Does the task require the agent to be at the location named in the command before performing the next action?",
+     "Does the current environment description mention the place named in the command?"
+    ],
+    [
+     "Is the agent currently already at the place named in the command?",
+     "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+     "Is the place named in the command the correct target location for the task?"
+    ],
+    [
+     "Is the agent currently already at the place named in the command?",
+     "Does the current environment description mention the place named in the command?",
+     "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+     "Does the task require the agent to be at the location named in the command before performing the next action?",
+     "Is the object required for the task currently located at the place named in the command?"
+    ],
+    [
+     "Is the agent currently already at the place named in the command?",
+     "Is the place named in the command a valid destination for the current task step?",
+     "Does the current environment description mention the place named in the command?",
+     "Is the place named in the command currently accessible or visible in the agent's surroundings?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [
+    {
+     "question": "Is the agent already at the target location?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the current action sequence or step valid for the task?",
+     "rounds": 4
+    },
+    {
+     "question": "Is the target location accessible or visible to the agent?",
+     "rounds": 4
+    },
+    {
+     "question": "Is the required object located at the target location?",
+     "rounds": 3
+    },
+    {
+     "question": "Is the target location mentioned in the environment description?",
+     "rounds": 3
+    }
+   ],
+   "groups": [
+    {
+     "question": "Is the agent already at the target location?",
+     "rounds": 5,
+     "members": [
+      "Is the agent currently already at the place named in the command?",
+      "Does the environment record indicate the agent is already at the target location?",
+      "Has the agent already arrived at the place named in the command?",
+      "Is the agent already at the location named in the 'go to' command?",
+      "Is the agent currently already at the place named in the command?",
+      "Is the agent currently already at the place named in the command?",
+      "Is the agent currently already at the place named in the command?"
+     ]
+    },
+    {
+     "question": "Is the current action sequence or step valid for the task?",
+     "rounds": 4,
+     "members": [
+      "Is the current action sequence aligning with the required steps to complete the task?",
+      "Does the current action contribute to achieving the final task goal?",
+      "Is the place named in the command a valid destination for the current task step?",
+      "Does the task require the agent to be at the location named in the command before performing the next action?",
+      "Is the place named in the command the correct target location for the task?",
+      "Is the place named in the command a valid destination for the current task step?"
+     ]
+    },
+    {
+     "question": "Is the target location accessible or visible to the agent?",
+     "rounds": 4,
+     "members": [
+      "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+      "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+      "Is the place named in the command currently accessible or visible in the agent's surroundings?",
+      "Is the place named in the command currently accessible or visible in the agent's surroundings?"
+     ]
+    },
+    {
+     "question": "Is the required object located at the target location?",
+     "rounds": 3,
+     "members": [
+      "Is the object required for the task currently located at the place named in the command?",
+      "Is the object required by the task currently located at the place named in the command?",
+      "Is the object required for the task currently located at the place named in the command?"
+     ]
+    },
+    {
+     "question": "Is the target location mentioned in the environment description?",
+     "rounds": 3,
+     "members": [
+      "Does the current environment description mention the place named in the command?",
+      "Does the current environment description mention the place named in the command?",
+      "Does the current environment description mention the place named in the command?"
+     ]
+    }
+   ],
+   "group_raw": null
+  },
+  "take": {
+   "drafts": [
+    [
+     "Is the agent currently located at the place named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Does the current observation of the place named in the command list the object named in the command?",
+     "Is the object named in the command visible on the surface of the place named in the command?",
+     "Does the task require the agent to be holding the object before performing the next step?"
+    ],
+    [
+     "Is the object named in the command currently located at the place named in the command?",
+     "Is the agent currently located at the place named in the command?",
+     "Is the receptacle named in the command currently open?"
+    ],
+    [
+     "Is the object named in the command currently located at the place named in the command?",
+     "Does the current observation of the place named in the command list the object named in the command?",
+     "Is the agent currently carrying the object named in the command?",
+     "Has the agent successfully arrived at the place named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the object named in the command visible on the surface of the place named in the command?"
+    ],
+    [
+     "Is the agent currently located at the place named in the command?",
+     "Does the observation of the place named in the command list the object named in the command?",
+     "Is the object named in the command currently located at the place named in the command?",
+     "Is the object named in the command visible on the surface of the place named in the command?",
+     "Does the task require the agent to be holding the object before performing the next step?",
+     "Is the receptacle named in the command currently open?"
+    ],
+    [
+     "Is the object named in the command currently located in the place named in the command?",
+     "Does the current observation of the place named in the command list the object named in the command?",
+     "Is the agent currently carrying the object named in the command?",
+     "Has the agent successfully arrived at the place named in the command?",
+     "Is the receptacle named in the command currently open?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [
+    {
+     "question": "Is the specified receptacle open?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the specified object located at the specified place?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the agent at the specified location?",
+     "rounds": 4
+    },
+    {
+     "question": "Does the task require holding the object?",
+     "rounds": 2
+    },
+    {
+     "question": "Is the agent carrying the specified object?",
+     "rounds": 2
+    }
+   ],
+   "groups": [
+    {
+     "question": "Is the specified receptacle open?",
+     "rounds": 5,
+     "members": [
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the command currently open?"
+     ]
+    },
+    {
+     "question": "Is the specified object located at the specified place?",
+     "rounds": 5,
+     "members": [
+      "Does the current observation of the place named in the command list the object named in the command?",
+      "Is the object named in the command visible on the surface of the place named in the command?",
+      "Is the object named in the command currently located at the place named in the command?",
+      "Is the object named in the command currently located at the place named in the command?",
+      "Does the current observation of the place named in the command list the object named in the command?",
+      "Is the object named in the command visible on the surface of the place named in the command?",
+      "Does the observation of the place named in the command list the object named in the command?",
+      "Is the object named in the command currently located at the place named in the command?",
+      "Is the object named in the command visible on the surface of the place named in the command?",
+      "Is the object named in the command currently located in the place named in the command?",
+      "Does the current observation of the place named in the command list the object named in the command?"
+     ]
+    },
+    {
+     "question": "Is the agent at the specified location?",
+     "rounds": 4,
+     "members": [
+      "Is the agent currently located at the place named in the command?",
+      "Is the agent currently located at the place named in the command?",
+      "Has the agent successfully arrived at the place named in the command?",
+      "Is the agent currently located at the place named in the command?"
+     ]
+    },
+    {
+     "question": "Does the task require holding the object?",
+     "rounds": 2,
+     "members": [
+      "Does the task require the agent to be holding the object before performing the next step?",
+      "Does the task require the agent to be holding the object before performing the next step?"
+     ]
+    },
+    {
+     "question": "Is the agent carrying the specified object?",
+     "rounds": 2,
+     "members": [
+      "Is the agent currently carrying the object named in the command?",
+      "Is the agent currently carrying the object named in the command?"
+     ]
+    }
+   ],
+   "group_raw": null
+  },
+  "put": {
+   "drafts": [
+    [
+     "Does the agent currently hold the object named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the agent currently at the location of the receptacle named in the command?"
+    ],
+    [],
+    [],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the agent currently at the location of the receptacle named in the command?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the agent currently at the location of the receptacle named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the place named in the command the correct target location for the task?",
+     "Is the object currently carried the specific item required by the task?",
+     "Does the object named in the command match the specific object name required by the task?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [],
+   "groups": [],
+   "group_raw": null
+  },
+  "open": {
+   "drafts": [
+    [
+     "Is the place named in the command currently closed?",
+     "Is the object named in the command a container that can be opened?",
+     "Is the receptacle already open?",
+     "Is the object or receptacle named in the command currently accessible or openable based on the last observation?",
+     "Has the agent successfully arrived at the location of the place named in the command?"
+    ],
+    [
+     "Is the receptacle named in the command currently closed?",
+     "Is the receptacle named in the command a container that can be opened?",
+     "Does the current task require opening the specific place named in the command?",
+     "Is the receptacle currently accessible?",
+     "Has the agent successfully arrived at the location of the place named in the command?"
+    ],
+    [
+     "Is the object named in the command currently closed?",
+     "Is the object named in the command a container that can be opened?",
+     "Is the receptacle already open?",
+     "Is the place named in the command currently accessible?",
+     "Does the current task require opening the specific place named in the command?"
+    ],
+    [
+     "Is the receptacle currently closed?",
+     "Is the object named in the command a container that can be opened?",
+     "Did previous attempts to interact with the receptacle yield any success?",
+     "Is the receptacle already open?",
+     "Is the receptacle currently accessible?",
+     "Has the agent successfully arrived at the location of the receptacle?"
+    ],
+    [
+     "Is the object named in the command currently closed?",
+     "Is the object named in the command a container that can be opened?",
+     "Is the object or receptacle named in the command currently accessible or openable based on the last observation?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [],
+   "groups": [],
+   "group_raw": null
+  },
+  "close": {
+   "drafts": [
+    [
+     "Is the receptacle currently open?",
+     "Is the agent currently holding an object?",
+     "Is the current action sequence logical for the task requiring a close command?"
+    ],
+    [],
+    [
+     "Is the agent currently holding an object?",
+     "Is the target receptacle currently open?",
+     "Does the agent have the specific object required by the task?"
+    ],
+    [],
+    [
+     "Is the target receptacle currently open?",
+     "Is the agent currently holding an object?",
+     "Is the current action sequence aligned with the required steps to complete the task?"
+    ]
+   ],
+   "n_own": 12,
+   "checklist": [
+    {
+     "question": "Is the target receptacle open?",
+     "rounds": 3
+    },
+    {
+     "question": "Is the agent holding the required object?",
+     "rounds": 3
+    },
+    {
+     "question": "Is the action sequence logical for the task?",
+     "rounds": 2
+    }
+   ],
+   "groups": [
+    {
+     "question": "Is the target receptacle open?",
+     "rounds": 3,
+     "members": [
+      "Is the receptacle currently open?",
+      "Is the target receptacle currently open?",
+      "Is the target receptacle currently open?"
+     ]
+    },
+    {
+     "question": "Is the agent holding the required object?",
+     "rounds": 3,
+     "members": [
+      "Is the agent currently holding an object?",
+      "Is the agent currently holding an object?",
+      "Does the agent have the specific object required by the task?",
+      "Is the agent currently holding an object?"
+     ]
+    },
+    {
+     "question": "Is the action sequence logical for the task?",
+     "rounds": 2,
+     "members": [
+      "Is the current action sequence logical for the task requiring a close command?",
+      "Is the current action sequence aligned with the required steps to complete the task?"
+     ]
+    }
+   ],
+   "group_raw": null
+  },
+  "use": {
+   "drafts": [
+    [
+     "Does the agent currently carry the specific object required by the task?",
+     "Is the object currently carried the one specified in the task goal?",
+     "Is the object currently carried clean according to the task requirements?",
+     "Is the target object currently being carried by the agent?",
+     "Is the current action 'use' aligned with the required steps to complete the task?",
+     "Does the current action contribute to achieving the final task goal?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object named in the command clean according to the task requirements?",
+     "Is the object currently carried the specific item required by the task?",
+     "Is the current action 'use' aligned with the required steps to complete the task?",
+     "Is the object named in the command the one required to complete the task?",
+     "Does the current action contribute to achieving the final task goal?"
+    ],
+    [
+     "Does the agent currently carry the specific object required by the task goal?",
+     "Is the object currently carried clean according to the task requirements?",
+     "Is the place named in the command a valid source location for the object required to complete the task?",
+     "Does the current action contribute to achieving the final task goal?",
+     "Is the object named in the command the same as the target object required by the task?",
+     "Is the object currently carried the specific item required by the task goal?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object currently carried the specific item required by the task goal?",
+     "Is the current action sequence aligned with the required steps to complete the task?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object currently carried the specific item required by the task goal?",
+     "Is the current action sequence aligned with the required steps to complete the task?",
+     "Is the object named in the command clean according to the task requirements?",
+     "Does the current action contribute to achieving the final task goal?",
+     "Is the object currently hot when the task requires it to be cooled before use?"
+    ]
+   ],
+   "n_own": 0,
+   "checklist": [],
+   "groups": [],
+   "group_raw": null
+  },
+  "clean": {
+   "drafts": [
+    [
+     "Is the agent currently holding the object named in the command?",
+     "Is the object named in the command currently dirty or in need of cleaning?",
+     "Is the receptacle named in the command currently open and accessible?",
+     "Does the receptacle named in the command contain water or a cleaning agent?",
+     "Is the object named in the command located at the same location as the receptacle named in the command?",
+     "Is the object named in the command already clean?"
+    ],
+    [
+     "Is the object named in the command currently being carried by the agent?",
+     "Is the receptacle named in the command currently open and accessible?",
+     "Does the receptacle named in the command contain water or a cleaning agent?",
+     "Is the object named in the command currently dirty or in need of cleaning?",
+     "Is the object named in the command currently located at the place named in the command?"
+    ],
+    [
+     "Is the agent currently carrying the object named in the command?",
+     "Is the object named in the command currently dirty or in need of cleaning?",
+     "Does the receptacle named in the command contain water or a cleaning agent?",
+     "Is the receptacle named in the command currently open and accessible?"
+    ],
+    [
+     "Is the agent currently holding the object named in the command?",
+     "Is the receptacle named in the command currently empty?",
+     "Is the object named in the command currently dirty or in need of cleaning?",
+     "Does the receptacle named in the command contain water or a cleaning agent?"
+    ],
+    [
+     "Is the object named in the command currently being carried by the agent?",
+     "Is the object named in the command currently dirty or in need of cleaning?",
+     "Does the receptacle named in the command contain water or a cleaning agent?",
+     "Is the receptacle named in the command currently open and accessible?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [
+    {
+     "question": "Is the object currently dirty or in need of cleaning?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the agent currently holding or carrying the object?",
+     "rounds": 5
+    },
+    {
+     "question": "Does the receptacle contain water or a cleaning agent?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the receptacle currently open and accessible?",
+     "rounds": 4
+    },
+    {
+     "question": "Is the object located at the same place as the receptacle?",
+     "rounds": 2
+    }
+   ],
+   "groups": [
+    {
+     "question": "Is the object currently dirty or in need of cleaning?",
+     "rounds": 5,
+     "members": [
+      "Is the object named in the command currently dirty or in need of cleaning?",
+      "Is the object named in the command already clean?",
+      "Is the object named in the command currently dirty or in need of cleaning?",
+      "Is the object named in the command currently dirty or in need of cleaning?",
+      "Is the object named in the command currently dirty or in need of cleaning?",
+      "Is the object named in the command currently dirty or in need of cleaning?"
+     ]
+    },
+    {
+     "question": "Is the agent currently holding or carrying the object?",
+     "rounds": 5,
+     "members": [
+      "Is the agent currently holding the object named in the command?",
+      "Is the object named in the command currently being carried by the agent?",
+      "Is the agent currently carrying the object named in the command?",
+      "Is the agent currently holding the object named in the command?",
+      "Is the object named in the command currently being carried by the agent?"
+     ]
+    },
+    {
+     "question": "Does the receptacle contain water or a cleaning agent?",
+     "rounds": 5,
+     "members": [
+      "Does the receptacle named in the command contain water or a cleaning agent?",
+      "Does the receptacle named in the command contain water or a cleaning agent?",
+      "Does the receptacle named in the command contain water or a cleaning agent?",
+      "Does the receptacle named in the command contain water or a cleaning agent?",
+      "Does the receptacle named in the command contain water or a cleaning agent?"
+     ]
+    },
+    {
+     "question": "Is the receptacle currently open and accessible?",
+     "rounds": 4,
+     "members": [
+      "Is the receptacle named in the command currently open and accessible?",
+      "Is the receptacle named in the command currently open and accessible?",
+      "Is the receptacle named in the command currently open and accessible?",
+      "Is the receptacle named in the command currently open and accessible?"
+     ]
+    },
+    {
+     "question": "Is the object located at the same place as the receptacle?",
+     "rounds": 2,
+     "members": [
+      "Is the object named in the command located at the same location as the receptacle named in the command?",
+      "Is the object named in the command currently located at the place named in the command?"
+     ]
+    },
+    {
+     "question": "Is the receptacle currently empty?",
+     "rounds": 1,
+     "members": [
+      "Is the receptacle named in the command currently empty?"
+     ]
+    }
+   ],
+   "group_raw": null
+  },
+  "heat": {
+   "drafts": [
+    [
+     "Is the object currently being carried by the agent?",
+     "Is the object currently placed on the heating appliance?",
+     "Is the heating appliance open or active?",
+     "Is the object currently hot?",
+     "Is the task goal consistent with heating the object?",
+     "Does the agent currently carry the object specified in the task goal?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object named in the command currently located at the place named in the command?",
+     "Is the receptacle named in the command open?",
+     "Is the object named in the command visible at the place named in the command?",
+     "Is the task goal consistent with heating the object named in the command?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object named in the command currently located at the place named in the command?",
+     "Is the receptacle named in the command open?",
+     "Is the task goal consistent with heating the object named in the command?",
+     "Is the heating appliance named in the command active or capable of performing the action?",
+     "Has the object already been heated successfully?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object currently placed on the heating appliance (receptacle) named in the command?",
+     "Is the receptacle named in the command open?",
+     "Does the current observation confirm that the object is in a state compatible with the action (e.g., sitting on the burner)?",
+     "Is the task goal consistent with heating the object named in the command?",
+     "Is the object named in the command currently being carried by the agent?"
+    ],
+    [
+     "Does the agent currently carry the object named in the command?",
+     "Is the object named in the command currently located at the place named in the command?",
+     "Is the receptacle named in the command open or active?",
+     "Is the object named in the command the one required to complete the task?",
+     "Has the object been heated yet?",
+     "Does the current action contribute to achieving the final task goal?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [],
+   "groups": [],
+   "group_raw": null
+  },
+  "cool": {
+   "drafts": [
+    [
+     "Is the agent currently located at the receptacle named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the object named in the command currently being carried by the agent?",
+     "Is the object named in the command located on the receptacle named in the command?",
+     "Is the object named in the command currently in the agent's inventory?",
+     "Does the current action contribute to achieving the final task goal?"
+    ],
+    [
+     "Is the agent currently carrying the object named in the cooling command?",
+     "Is the object named in the cooling command located on the receptacle named in the cooling command?",
+     "Is the receptacle named in the cooling command currently open?",
+     "Is the agent currently located at the receptacle named in the cooling command?",
+     "Was the agent successful in opening the receptacle named in the cooling command?",
+     "Is the object named in the cooling command currently inside the receptacle named in the cooling command?"
+    ],
+    [
+     "Is the agent currently located at the receptacle named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the object named in the command currently being carried by the agent?",
+     "Is the object named in the command located on the receptacle named in the command?",
+     "Is the object currently inside the receptacle named in the cooling command?"
+    ],
+    [
+     "Is the agent currently carrying the object named in the command?",
+     "Is the object named in the command located at the place named in the command?",
+     "Is the agent currently located at the receptacle named in the command?",
+     "Is the receptacle named in the command currently open?"
+    ],
+    [
+     "Is the agent currently located at the receptacle named in the command?",
+     "Is the receptacle named in the command currently open?",
+     "Is the object named in the command currently being carried by the agent?",
+     "Is the object named in the command located on the receptacle named in the command?",
+     "Is the object named in the command currently in the agent's inventory?",
+     "Is the object currently inside the receptacle named in the cooling command?"
+    ]
+   ],
+   "n_own": 15,
+   "checklist": [
+    {
+     "question": "Is the agent currently located at the receptacle named in the command?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the receptacle named in the command currently open?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the object named in the command currently being carried by the agent?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the object named in the command located on the receptacle named in the command?",
+     "rounds": 5
+    },
+    {
+     "question": "Is the object named in the command currently inside the receptacle named in the command?",
+     "rounds": 3
+    }
+   ],
+   "groups": [
+    {
+     "question": "Is the agent currently located at the receptacle named in the command?",
+     "rounds": 5,
+     "members": [
+      "Is the agent currently located at the receptacle named in the command?",
+      "Is the agent currently located at the receptacle named in the cooling command?",
+      "Is the agent currently located at the receptacle named in the command?",
+      "Is the agent currently located at the receptacle named in the command?",
+      "Is the agent currently located at the receptacle named in the command?"
+     ]
+    },
+    {
+     "question": "Is the receptacle named in the command currently open?",
+     "rounds": 5,
+     "members": [
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the cooling command currently open?",
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the command currently open?",
+      "Is the receptacle named in the command currently open?"
+     ]
+    },
+    {
+     "question": "Is the object named in the command currently being carried by the agent?",
+     "rounds": 5,
+     "members": [
+      "Is the object named in the command currently being carried by the agent?",
+      "Is the object named in the command currently in the agent's inventory?",
+      "Is the agent currently carrying the object named in the cooling command?",
+      "Is the object named in the command currently being carried by the agent?",
+      "Is the agent currently carrying the object named in the command?",
+      "Is the object named in the command currently being carried by the agent?",
+      "Is the object named in the command currently in the agent's inventory?"
+     ]
+    },
+    {
+     "question": "Is the object named in the command located on the receptacle named in the command?",
+     "rounds": 5,
+     "members": [
+      "Is the object named in the command located on the receptacle named in the command?",
+      "Is the object named in the cooling command located on the receptacle named in the cooling command?",
+      "Is the object named in the command located on the receptacle named in the command?",
+      "Is the object named in the command located at the place named in the command?",
+      "Is the object named in the command located on the receptacle named in the command?"
+     ]
+    },
+    {
+     "question": "Is the object named in the command currently inside the receptacle named in the command?",
+     "rounds": 3,
+     "members": [
+      "Is the object named in the cooling command currently inside the receptacle named in the cooling command?",
+      "Is the object currently inside the receptacle named in the cooling command?",
+      "Is the object currently inside the receptacle named in the cooling command?"
+     ]
+    },
+    {
+     "question": "Does the current action contribute to achieving the final task goal?",
+     "rounds": 1,
+     "members": [
+      "Does the current action contribute to achieving the final task goal?"
+     ]
+    }
+   ],
+   "group_raw": null
+  }
+ }
+}

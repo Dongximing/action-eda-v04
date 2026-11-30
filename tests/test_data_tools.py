@@ -909,3 +909,351 @@ class TestDepGraph(unittest.TestCase):
             self.assertIn(("a2", "creates", "b:bind:box 2"), rels)
             self.assertIn(("a2", "falsifies", "b:empty"), rels)
             self.assertIn(("a4", "needs", "b:empty"), rels)
+
+    def test_ablation_switches(self):
+        from dep_graph import DepGraph
+
+        def towel_game(off):
+            g = DepGraph("clean some cloth and put it in cabinet.", "You are in the middle of a room.", hops=None, off=off)
+            g.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.")
+            g.update(2, "take towel 1 from towelholder 1", "You pick up the towel 1 from the towelholder 1.")
+            g.update(3, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.")
+            g.update(4, "clean towel 1 with sinkbasin 1", "Nothing happens.")
+            return g, g.after(4, "clean towel 1 with sinkbasin 1", "Nothing happens.", True)
+        self.assertIn("towel 1 is the cloth", towel_game(())[1])
+        g, note = towel_game({"name"})          # names no longer checked: the tool is blamed instead
+        self.assertIn("a sinkbasin can clean things", note)
+        g, note = towel_game({"assumptions"})   # state reminders only: nothing to say here, nothing ruled out
+        self.assertIsNone(note)
+        self.assertEqual(g.ruled_out, {})
+        g = DepGraph("heat some mug and put it in cabinet.", "You are in the middle of a room.", hops=None, off={"done"})
+        g.update(1, "go to cabinet 1", "You arrive at cabinet 1. On the cabinet 1, you see a mug 1.")
+        g.update(2, "take mug 1 from cabinet 1", "You pick up the mug 1 from the cabinet 1.")
+        self.assertIsNone(g.before(3, "move mug 1 to cabinet 1"))   # without the rule, not heating first is allowed
+        g2 = DepGraph("heat some mug and put it in cabinet.", "You are in the middle of a room.", hops=None, off={"completion"})
+        g2.update(1, "go to cabinet 1", "You arrive at cabinet 1. On the cabinet 1, you see a cup 1.")
+        g2.update(2, "take cup 1 from cabinet 1", "You pick up the cup 1 from the cabinet 1.")
+        self.assertEqual(g2.completion_deps(3, "move cup 1 to cabinet 1", "You move the cup 1 to the cabinet 1."), [])
+
+class TestVBL(unittest.TestCase):
+    """VBL controller (scripts/vbl.py) with a scripted model."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+
+    def test_push_focus_pop_and_diagnose(self):
+        from vbl import VBL
+        answers = iter([
+            '{"alignment": "aligned", "readiness": "blocked", "prerequisite": "open fridge 1", "evidence": "closed"}',
+            '{"alignment": "aligned", "readiness": "ready", "prerequisite": "", "evidence": ""}',   # the subgoal
+            '{"alignment": "aligned", "readiness": "ready", "prerequisite": "", "evidence": ""}',   # root again
+            '{"type": "MISSING_PRECOND", "precondition": "go to sinkbasin 1", "reason": "not at the sink"}',
+            '{"alignment": "aligned", "readiness": "ready", "prerequisite": "", "evidence": ""}'])
+        asked = []
+
+        def ask(role, system, user, max_tokens):
+            asked.append((role, max_tokens))
+            return next(answers)
+        hist = [{"action": None, "observation": "You are in the middle of a room. You see a fridge 1, a sinkbasin 1."}]
+        v = VBL("put a clean apple in fridge.", hist[0]["observation"], ask)
+        v.observe(hist); v.prepare(hist)
+        self.assertEqual(v.top.text, "open fridge 1")
+        self.assertEqual(v.focus[0], "Current subgoal focus: open fridge 1")
+        hist.append({"action": "open fridge 1", "observation": "You open the fridge 1. The fridge 1 is open. In it, you see a apple 1."})
+        v.observe(hist); v.prepare(hist)
+        self.assertEqual(len(v.stack), 1)                     # the command subgoal ran: popped
+        self.assertNotIn(1, v.focus)
+        for i in (2, 3):
+            hist.append({"action": "clean apple 1 with sinkbasin 1", "observation": "Nothing happens."})
+        v.observe(hist); v.prepare(hist)
+        # Diagnose after K=2 failures; the root already used its one push (L_push = 1 at the root): retried
+        self.assertEqual((len(v.stack), v.top.n, v.top.n_err), (1, 1, 0))
+        self.assertEqual([r for r, _ in asked], ["verify", "verify", "verify", "diagnose", "verify"])
+        self.assertEqual(dict(asked)["diagnose"], 300)
+
+    def test_inadmissible_prerequisite_is_not_pushed(self):
+        from vbl import VBL
+        v = VBL("put a mug in cabinet.", "You see a cabinet 1.", lambda *a: '{"readiness": "blocked", "prerequisite": "search everywhere"}')
+        hist = [{"action": None, "observation": "You see a cabinet 1."}]
+        v.prepare(hist)
+        self.assertEqual(len(v.stack), 1)
+        v2 = VBL("put a mug in cabinet.", "You see a cabinet 1.", lambda *a: '{"readiness": "blocked", "prerequisite": "go to desk 9"}')
+        v2.prepare(hist)                                       # desk 9 was never seen
+        self.assertEqual(len(v2.stack), 1)
+
+
+class TestGenericGraph(unittest.TestCase):
+    """GenericGraph: entities and effect only; points at the earliest step the failed command builds on."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+
+    def test_wrong_object_found_through_its_history(self):
+        from dep_graph_generic import GenericGraph
+        g = GenericGraph("put a hot mug in cabinet.", "You are in the middle of a room.")
+        g.update(1, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.")
+        g.update(2, "go to countertop 1", "You arrive at countertop 1. On the countertop 1, you see a cup 1.")
+        g.update(3, "take cup 1 from countertop 1", "You pick up the cup 1 from the countertop 1.")
+        g.update(4, "go to microwave 1", "You arrive at microwave 1. The microwave 1 is closed.")
+        g.update(5, "heat cup 1 with microwave 1", "You heat the cup 1 using the microwave 1.")
+        g.update(6, "go to cabinet 1", "You arrive at cabinet 1. The cabinet 1 is open.")
+        g.update(7, "move cup 1 to cabinet 1", "You move the cup 1 to the cabinet 1.")
+        g.update(8, "move cup 1 to cabinet 1", "Nothing happens.")
+        note = g.after(8, "move cup 1 to cabinet 1", "Nothing happens.")
+        self.assertIn('step 3 "take cup 1 from countertop 1"', note)       # three hops back, not step 7
+        self.assertNotIn("step 2", note)                                       # the walk stops at a visit
+        self.assertNotIn("sinkbasin", note)
+
+    def test_repeat_without_change_is_not_run_and_clears_after_success(self):
+        from dep_graph_generic import GenericGraph
+        g = GenericGraph("clean some cloth and put it in cabinet.", "")
+        g.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.")
+        g.update(2, "take towel 1 from towelholder 1", "You pick up the towel 1 from the towelholder 1.")
+        g.update(3, "clean towel 1 with sinkbasin 1", "Nothing happens.")
+        self.assertIn('step 2 "take towel 1 from towelholder 1"', g.after(3, "", ""))
+        self.assertEqual(g.before(4, "clean towel 1 with sinkbasin 1")[0], "look")     # nothing changed: not run
+        self.assertIsNone(g.before(4, "look"))
+        g.update(4, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.")
+        self.assertIsNone(g.before(5, "clean towel 1 with sinkbasin 1"))                # sinkbasin 1 changed
+        g.update(5, "clean towel 1 with sinkbasin 1", "You clean the towel 1 using the sinkbasin 1.")
+        self.assertNotIn(2, g.pointed)                                                  # it was not the take
+        self.assertEqual(g.events[-1]["type"], "cleared")
+
+
+class TestClaimGraph(unittest.TestCase):
+    """ClaimGraph: object identity is an unverified assumption; the stand-in decision model can only refute it."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+
+    def graph(self, asked):
+        from dep_graph_jev import ClaimGraph
+
+        def ask(state, qs, op):
+            asked.append(list(qs["claim"]["criteria"]))
+            x = qs["claim"]["instructions"].split("Claim: ")[1].split(" is the object")[0]
+            seen = state["objects seen so far"]
+            bad = x.startswith("towel") and any(o.startswith("cloth") for o in seen)
+            return {"answers": {"claim": {"choice": "contradicted" if bad else "no evidence"}}}
+        return ClaimGraph("clean some cloth and put it in cabinet.", "You are in the middle of a room.", ask)
+
+    def test_unrefuted_object_is_still_a_suspect(self):
+        asked = []
+        g = self.graph(asked)
+        g.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.")
+        g.update(2, "take towel 1 from towelholder 1", "You pick up the towel 1 from the towelholder 1.")
+        g.update(3, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.")
+        g.update(4, "clean towel 1 with sinkbasin 1", "Nothing happens.")
+        note = g.after(4, "clean towel 1 with sinkbasin 1", "Nothing happens.", True)
+        self.assertIn('"towel 1 is the object the task asks for" (assumed at step 2)', note)
+        self.assertEqual(g.before(5, "clean towel 1 with sinkbasin 1")[0], "move towel 1 to sinkbasin 1")
+        self.assertTrue(asked and all(sorted(a) == ["contradicted", "no evidence"] for a in asked))  # never "supported"
+
+    def test_contradicted_object_is_suspected_first_only_after_a_failure(self):
+        g = self.graph([])
+        g.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a towel 1, and a cloth 1.")
+        g.update(2, "take towel 1 from towelholder 1", "You pick up the towel 1 from the towelholder 1.")
+        self.assertNotIn(("bind", "towel 1"), g.ruled_out)                  # not before anything fails
+        self.assertIsNone(g.before(3, "clean towel 1 with sinkbasin 1"))
+        g.update(3, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.")
+        g.update(4, "clean towel 1 with sinkbasin 1", "Nothing happens.")
+        note = g.after(4, "clean towel 1 with sinkbasin 1", "Nothing happens.", True)
+        self.assertIn("towel 1 is the object the task asks for", note)
+        self.assertIn("contradicts", note)
+        roots = [(("can", "sinkbasin 1", "clean"), 2, "unsupported", 3, ""), (("bind", "towel 1"), 2, "unsupported", 2, "")]
+        g.object_first = False
+        self.assertEqual(g.order_suspects(roots, 4, "", "")[0][0], ("bind", "towel 1"))
+
+
+class TestDepGraphJev(unittest.TestCase):
+    """JevGraph with a stand-in decision model that answers from the feedback text, as a correct reader would, and
+    a small precondition table standing in for the learned one."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import dep_graph_jev
+        self._table = dict(dep_graph_jev.TABLE)
+        dep_graph_jev.TABLE.clear()
+        dep_graph_jev.TABLE.update({"take O1 from P1": ["at P1", "empty"], "clean O1 with P1": ["at P1", "holding O1"],
+                                    "move O1 to P1": ["at P1", "holding O1"], "open P1": ["at P1"]})
+
+    def tearDown(self):
+        import dep_graph_jev
+        dep_graph_jev.TABLE.clear()
+        dep_graph_jev.TABLE.update(self._table)
+
+    def fake(self, ops):
+        from dep_graph import DepGraph, ENT
+        import re as _re
+        rules = DepGraph("x", "")
+
+        def pick(p):
+            return {"probabilities": {k: (1.0 if k == p else 0.0) for k in p_labels[0]}}
+        p_labels = [None]
+
+        def ask(state, qs, op):
+            ops.append(op)
+            ans = {}
+            if op == "task":
+                ans = {"goal": {"choice": "countertop"}, "verb": {"choice": "clean"}}
+            elif op == "match":
+                labels = list(qs["match"]["criteria"])
+                ans = {"match": {"choice": "cloth" if "cloth" in labels else "none"}}
+            elif op == "needs":
+                c = state["command"]
+                for k, q in qs.items():
+                    t = q["instructions"]
+                    need = (("are at" in t and _re.match(r"(take|move|clean|heat|cool|open|close)", c) is not None)
+                            or ("holding" in t and _re.match(r"(move|clean|heat|cool)", c) is not None)
+                            or ("hands are empty" in t and c.startswith("take")))
+                    ans[k] = {"noul": 1.0 if need else 0.0}
+            elif op == "read":
+                rec = state["record"]
+                ev = rules.read(0, rec["action"], rec["observation"])
+                o = rec["observation"].lower()
+                crit = lambda name: list(qs[name]["criteria"])  # noqa: E731
+                ans["failed"] = {"noul": 1.0 if ev["failed"] else 0.0}
+                ans["arrived"] = {"choice": ev["arrived"] or "none"}
+                shown = ev["arrived"] if (ev["arrived"] and "you see" in o) else ev["opened"] or "none"
+                ans["shown"] = {"choice": shown}
+                ans["contents"] = {"noul": 1.0 if "you see" in o else 0.0}
+                ans["kind"] = {"choice": "contents" if "you see" in o else "arrived" if ev["arrived"] else "other"}
+                ans["carry"] = {"choice": f"picked up {ev['picked']}" if ev["picked"] else "put down" if ev["dropped"] else "nothing"}
+                ans["door"] = {"choice": "closed" if ev["arrived_closed"] else "not said"}
+                ans["change"] = {"choice": f"opened {ev['opened']}" if ev["opened"] else
+                                 f"{ev['transformed'][0]} {ev['transformed'][1]}" if ev["transformed"] else "none"}
+                for k in ("arrived", "shown", "door", "change", "carry", "kind"):
+                    assert ans[k]["choice"] in crit(k), (k, ans[k], crit(k))
+            return {"answers": ans}
+        return ask
+
+    def test_u049_like_game_blames_objects_not_the_sink(self):
+        from dep_graph_jev import JevGraph
+        ops = []
+        g = JevGraph("clean some cloth and put it in countertop.",
+                     "You are in the middle of a room. Looking quickly around you, you see a cabinet 1, a countertop 1, "
+                     "a handtowelholder 1, a handtowelholder 2, and a sinkbasin 1.", self.fake(ops), guide="actions")
+        self.assertEqual((g.goal, g.verb), ("countertop", "clean"))
+        steps = [("go to handtowelholder 1", "You arrive at handtowelholder 1. On the handtowelholder 1, you see a handtowel 1."),
+                 ("take handtowel 1 from handtowelholder 1", "You pick up the handtowel 1 from the handtowelholder 1."),
+                 ("go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing."),
+                 ("clean handtowel 1 with sinkbasin 1", "Nothing happens.")]
+        notes = []
+        for t, (c, o) in enumerate(steps, 1):
+            self.assertIsNone(g.before(t, c))
+            g.update(t, c, o)
+            notes.append(g.after(t, c, o, True))
+        self.assertIn('"handtowel 1 is the object the task asks for"', notes[-1])     # the object, not the sink
+        self.assertNotIn(("can", "clean", "sinkbasin"), g.ruled_out)
+        instead, told = g.before(5, "clean handtowel 1 with sinkbasin 1")
+        self.assertEqual(instead, "move handtowel 1 to sinkbasin 1")
+        g.update(5, instead, "You move the handtowel 1 to the sinkbasin 1.")
+        g.after(5, instead, "You move the handtowel 1 to the sinkbasin 1.", False)
+        g.update(6, "go to cabinet 1", "You arrive at cabinet 1. On the cabinet 1, you see a cloth 1.")
+        g.update(7, "take cloth 1 from cabinet 1", "You pick up the cloth 1 from the cabinet 1.")
+        self.assertEqual(g.level(("bind", "cloth 1"), 7)[0], "supported")                 # chosen by the comparison
+        self.assertEqual(g.level(("bind", "handtowel 1"), 7)[0], "ruled_out")
+        self.assertIsNone(g.before(8, "go to sinkbasin 1"))
+        g.update(8, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see a handtowel 1.")
+        self.assertIsNone(g.before(9, "clean cloth 1 with sinkbasin 1"))                  # the sink was never blamed
+        self.assertIn("read", ops)
+        self.assertNotIn("needs", ops)        # preconditions come from the learned table, not from a question
+
+    def test_state_read_graph_matches_react_dep_state_with_a_correct_reader(self):
+        """react_dep_state_jev with a reader that answers as the feedback says gives the same notes and blocks as
+        react_dep_state (DepGraph off={"assumptions"}), and asks no needs or match questions."""
+        from dep_graph import DepGraph
+        from dep_graph_jev import StateReadGraph
+        task = "clean some cloth and put it in countertop."
+        opening = ("You are in the middle of a room. Looking quickly around you, you see a cabinet 1, a countertop 1, "
+                   "a handtowelholder 1, and a sinkbasin 1.")
+        ops = []
+        g = StateReadGraph(task, opening, self.fake(ops), guide="actions")
+        ref = DepGraph(task, opening, hops=None, off={"assumptions"})
+        seq = [("take handtowel 1 from handtowelholder 1", "Nothing happens."),
+               ("go to handtowelholder 1", "You arrive at handtowelholder 1. On the handtowelholder 1, you see a handtowel 1."),
+               ("take handtowel 1 from handtowelholder 1", "You pick up the handtowel 1 from the handtowelholder 1."),
+               ("clean handtowel 1 with sinkbasin 1", "Nothing happens."),
+               ("go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing."),
+               ("clean handtowel 1 with sinkbasin 1", "You clean the handtowel 1 using the sinkbasin 1."),
+               ("go to countertop 1", "You arrive at countertop 1. On the countertop 1, you see nothing."),
+               ("move handtowel 1 to countertop 1", "You move the handtowel 1 to the countertop 1.")]
+        for t, (c, o) in enumerate(seq, 1):
+            self.assertEqual(g.before(t, c), ref.before(t, c), (t, c))
+            g.update(t, c, o)
+            ref.update(t, c, o)
+            self.assertEqual(g.after(t, c, o, True), ref.after(t, c, o, True), (t, c))
+        self.assertEqual(g.ruled_out, {})
+        self.assertNotIn("needs", ops)
+        self.assertNotIn("match", ops)
+
+    def test_state_read_graph_ignores_a_carry_change_the_command_does_not_name(self):
+        """A reader that calls an arrival "put down" (u046 step 18) does not empty the hands."""
+        from dep_graph_jev import StateReadGraph
+        base = self.fake([])
+
+        def ask(state, qs, op):
+            r = base(state, qs, op)
+            if op == "read" and state["record"]["action"].startswith("go to toilet"):
+                r["answers"]["carry"] = {"choice": "put down"}
+            return r
+        g = StateReadGraph("clean some cloth and put it in cabinet.",
+                           "You are in the middle of a room. Looking quickly around you, you see a cabinet 1, "
+                           "a handtowelholder 1, a sinkbasin 1, and a toilet 1.", ask, guide="actions")
+        g.update(1, "go to handtowelholder 1", "You arrive at handtowelholder 1. On the handtowelholder 1, you see a handtowel 1.")
+        g.update(2, "take handtowel 1 from handtowelholder 1", "You pick up the handtowel 1 from the handtowelholder 1.")
+        g.update(3, "go to toilet 1", "You arrive at toilet 1. On the toilet 1, you see a candle 3.")
+        self.assertEqual(g.held, "handtowel 1")
+        g.update(4, "move handtowel 1 to toilet 1", "You move the handtowel 1 to the toilet 1.")
+        self.assertIsNone(g.held)                      # a put the command names still counts
+
+    def test_checklist_graph_blocks_on_a_no_and_has_no_hand_needs(self):
+        from dep_graph_jev import ChecklistGraph
+        base, asked = self.fake([]), []
+
+        def ask(state, qs, op):
+            if op == "checklist":
+                asked.append(state)
+                place = state["command"].split(" from ")[-1]
+                return {"answers": {k: {"noul": 1.0 if state["notebook"]["agent is at"] == place else 0.0} for k in qs}}
+            return base(state, qs, op)
+        g = ChecklistGraph("put some cloth in cabinet.",
+                           "You are in the middle of a room. Looking quickly around you, you see a cabinet 1, "
+                           "a handtowelholder 1, and a sinkbasin 1.", ask, guide="actions",
+                           checklist={"take": ["Is the agent at the place named in the command?"]})
+        self.assertEqual(g.deps("take cloth 1 from handtowelholder 1"), [])
+        instead, told = g.before(1, "take cloth 1 from handtowelholder 1")
+        self.assertEqual(instead, "look")
+        self.assertIn("Is the agent at the place named in the command?", told)
+        g.update(1, "go to handtowelholder 1", "You arrive at handtowelholder 1. On the handtowelholder 1, you see a cloth 1.")
+        self.assertIsNone(g.before(2, "take cloth 1 from handtowelholder 1"))
+        self.assertIsNone(g.before(2, "go to sinkbasin 1"))            # no checklist for go: not asked
+        self.assertEqual(len(asked), 2)
+        self.assertIsNone(g.after(2, "take cloth 1 from handtowelholder 1", "Nothing happens.", True))
+
+    def test_retraction_when_the_only_candidate_was_the_wrong_object(self):
+        """Jev's comparison backs handtowel while it is the only kind seen; the sink is blamed; once a cloth is seen
+        the handtowel loses its support, is ruled out at the next use, and the sink comes back."""
+        from dep_graph_jev import JevGraph
+        ops = []
+        base = self.fake(ops)
+
+        def ask(state, qs, op):
+            if op == "match":
+                labels = [k for k in qs["match"]["criteria"] if k != "none"]
+                return {"answers": {"match": {"choice": "cloth" if "cloth" in labels else labels[0]}}}
+            return base(state, qs, op)
+        g = JevGraph("clean some cloth and put it in countertop.",
+                     "You are in the middle of a room. Looking quickly around you, you see a cabinet 1, a countertop 1, "
+                     "a handtowelholder 1, and a sinkbasin 1.", ask, guide="actions")
+        seq = [("go to handtowelholder 1", "You arrive at handtowelholder 1. On the handtowelholder 1, you see a handtowel 1."),
+               ("take handtowel 1 from handtowelholder 1", "You pick up the handtowel 1 from the handtowelholder 1."),
+               ("go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing."),
+               ("clean handtowel 1 with sinkbasin 1", "Nothing happens.")]
+        for t, (c, o) in enumerate(seq, 1):
+            g.update(t, c, o)
+            note = g.after(t, c, o, True)
+        self.assertIn("a sinkbasin can clean things", note)            # the only suspect left
+        g.update(5, "go to cabinet 1", "You arrive at cabinet 1. On the cabinet 1, you see a cloth 1.")
+        self.assertEqual(g.level(("bind", "handtowel 1"), 5)[0], "unsupported")   # a better match was seen
+        instead, told = g.before(6, "clean handtowel 1 with sinkbasin 1")
+        self.assertIn('"handtowel 1 is the object the task asks for"', told)
+        self.assertIn('No longer ruled out: "a sinkbasin can clean things"', told)
+        self.assertNotIn(("can", "clean", "sinkbasin"), g.ruled_out)
+

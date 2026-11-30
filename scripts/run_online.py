@@ -672,6 +672,19 @@ REACT_STD_INSTRUCTION = (
     "Reminder: \nThe action must be chosen from the given available actions. Any actions except provided available actions "
     "will be regarded as illegal.")
 REACT_STD_ICL = ROOT / "data/fewshot/mpo/alfworld_icl.json"
+# Arm reflact: ReflAct (Kim et al., arXiv 2505.15182, App. K.1, Figure 14): the same instruction with the per-turn
+# sentence and output format of ReflAct; one example per task type whose thoughts are reflections on the agent's state
+# in relation to the goal (data/fewshot/reflact, written by scripts/make_reflact_examples.py: ReflAct shows only two
+# of the six types and generated its reflections with GPT-4o-mini).
+REFLACT_INSTRUCTION = REACT_STD_INSTRUCTION.replace(
+    "You should first think about the current condition and plan for your future actions, and then output your action "
+    "in this turn. Your output must strictly follow this format:\"Thought: your thoughts.\\n Action: your next action\". ",
+    "You should first reflect in one sentence on the agent\u2019s state in relation to the task goal, and then output the "
+    "action for this turn. Your output must strictly follow this format:\"Reflection: your reflection.\\n Action: your "
+    "next action\". ")
+REFLACT_ICL = ROOT / "data/fewshot/reflact/alfworld_icl_reflact.json"
+# Arm vbl: Verify-Backtrack Loop (arXiv 2610.41564), reimplemented from the paper (scripts/vbl.py): the react_std
+# executor plus a goal-stack controller with Verify / Diagnose side calls to the same model.
 # Control arms for react_dep (docs: same trigger steps and the same message form, only the blamed step differs):
 #   react_ptr_none    "This failed."  (content-free)
 #   react_ptr_recent  "... The likely cause is your command at step t-1: "<command>"."   (the step just before)
@@ -679,19 +692,37 @@ REACT_STD_ICL = ROOT / "data/fewshot/mpo/alfworld_icl.json"
 #   react_ptr_dep     same form, the step where the dependency graph's culprit belief was formed
 # No command is blocked in these arms; the dependency graph only decides when to speak (and, for _dep, where to point).
 PTR_ARMS = ("react_ptr_none", "react_ptr_recent", "react_ptr_random", "react_ptr_dep")
+REACT_FAMILY_EXTRA = ("reflact", "vbl")
 # The dependency-graph controller itself: react_dep walks one hop back from a failed command (the first runs);
 # react_dep_graph walks back through the graph without a limit (scripts/dep_graph.py, DepGraph(hops=None)).
-DEP_ARMS = ("react_dep", "react_dep_graph")
+# Ablations of react_dep_graph (each switches one part off, see DepGraph(off=...)):
+#   react_dep_noname  no name comparison        react_dep_nodone  no "transform before the goal" rule
+#   react_dep_nocomp  no completion check       react_dep_state   state reminders only (no assumption checked,
+#                                                                   blamed or ruled out, no walk to a root)
+DEP_OFF = {"react_dep_noname": {"name"}, "react_dep_nodone": {"done"}, "react_dep_nocomp": {"completion"},
+           "react_dep_state": {"assumptions"}, "react_dep_state_jev": {"assumptions"},
+           "react_dep_checklist": {"assumptions", "done", "completion"}}
+# react_dep_checklist: no hand-written command needs: Jev keeps the notebook and, before a command runs, answers the
+#   checklist the agent's model wrote from training failures and the training games kept (ChecklistGraph).
+# react_dep_state_jev: react_dep_state with every game reply (and the task's goal and verb) read by the decision model
+#   instead of ALFWorld's reply formats (scripts/dep_graph_jev.py, StateReadGraph); controller and command needs unchanged.
+# react_dep_jev: the same graph read by the decision model (scripts/dep_graph_jev.py, JevGraph): no ALFWorld reply
+# formats, preconditions or name comparison; with retraction of wrong rule-outs.
+# react_dep_claim: react_dep_graph, but "X is the object the task asks for" is a claim the decision model verifies
+# against the record (supported / contradicted / no evidence) instead of a name comparison (ClaimGraph).
+# react_dep_generic: a graph from game-independent signals only (scripts/dep_graph_generic.py): entities named in a
+#   command, effect = the reply mentions one of them; points at the earliest step the failed command builds on.
+DEP_ARMS = ("react_dep", "react_dep_graph", *DEP_OFF, "react_dep_jev", "react_dep_claim", "react_dep_generic")
 REACT_STD_STOP = ["\nObservation:", "\nTask:", "\n---"]          # MPO agents/base.py
 REACT_STD_ERROR = "Observation: Error Input. Your input must contains 'Action: '"   # MPO envs/alfworld_env.py
 
 
-def react_std_prompt(example_turns: list[dict], task_text: str) -> str:
+def react_std_prompt(example_turns: list[dict], task_text: str, instruction: str = REACT_STD_INSTRUCTION) -> str:
     """MPO prompt/templates.py prompt_with_icl with icl_num 1 and icl_format "first"."""
     examples = ""
     for j, t in enumerate(example_turns):
         examples += t["content"] + ("\n" if j == 0 or j % 2 == 1 else "\n\n")
-    return (f"{REACT_STD_INSTRUCTION}\n---\nHere is an example.\n\n{examples}\n---\n\n"
+    return (f"{instruction}\n---\nHere is an example.\n\n{examples}\n---\n\n"
             f"Now, it's your turn and here is the task.\n{task_text}")
 
 
@@ -1052,8 +1083,13 @@ def play(job: dict) -> dict:
     if has_src_baseline and not (folder / "calls.sqlite").exists():
         shutil.copy2(src_game / "calls.sqlite", folder / "calls.sqlite")   # actor cache of the baseline, copied
 
-    actor = GPUChat("https://openrouter.ai/api/v1", "qwen/qwen3.5-9b", os.environ["OPENROUTER_API_KEY"], openrouter=True)
-    actor.openrouter_route = job["route"]
+    if job.get("actor_url"):   # a local OpenAI-compatible server (vLLM on a GPU, scripts/serve_qwen_vllm.sh)
+        actor = GPUChat(job["actor_url"], job["actor_model"], os.getenv("ACTOR_API_KEY"), disable_thinking=True,
+                        timeout=600)
+        actor.openrouter_route = None
+    else:
+        actor = GPUChat("https://openrouter.ai/api/v1", "qwen/qwen3.5-9b", os.environ["OPENROUTER_API_KEY"], openrouter=True)
+        actor.openrouter_route = job["route"]
     # the baseline actor's one-shot demonstration (clean/heat/cool only; None for other task types, which only the
     # arms with their own prompts run: react_std, stateact)
     example = load(Path(job["src"]) / "one_shot_examples.json")["examples"].get(job["family"])
@@ -1118,7 +1154,7 @@ def play(job: dict) -> dict:
                 def check(v, a):
                     c = loop_check(v, a)
                     return c if c.status == "CONTRADICTED" else llm_check(v, a, ask)
-        elif arm in ("hint", "explore", "selfexplore", "jevexplore", "onecall", "onecall_use", "stateact", "stateact_chat", "react_std", *DEP_ARMS, *PTR_ARMS):
+        elif arm in ("hint", "explore", "selfexplore", "jevexplore", "onecall", "onecall_use", "stateact", "stateact_chat", "react_std", *REACT_FAMILY_EXTRA, *DEP_ARMS, *PTR_ARMS):
             check = None
         elif arm in ("jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy"):
             check = lambda v, a: name_check(v, a)  # noqa: E731
@@ -1270,9 +1306,20 @@ def play(job: dict) -> dict:
                     onecall_read(v, None, place_log, f"{type(e).__name__}: {e}")
                     return book.ask(arm, "qwen", "actor", [cp, digest(example)], actor, lambda: actor.action(cp))
                 return onecall_read(v, ans, place_log)
-        if arm in ("react_std", *DEP_ARMS, *PTR_ARMS):
-            icl = json.loads(REACT_STD_ICL.read_text())
+        if arm in ("react_std", *REACT_FAMILY_EXTRA, *DEP_ARMS, *PTR_ARMS):
+            icl = json.loads((REFLACT_ICL if arm == "reflact" else REACT_STD_ICL).read_text())
+            if arm == "reflact":
+                icl = icl["examples"]
+            instruction = REFLACT_INSTRUCTION if arm == "reflact" else REACT_STD_INSTRUCTION
             icl_key = next(k for k in icl if job["family"].startswith(k))
+            vbl = None
+            if arm == "vbl":
+                from vbl import VBL
+
+                def vbl_ask(role, system, user, max_tokens):
+                    msgs_v = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+                    return book.ask(arm, "qwen", f"vbl-{role}", [msgs_v, max_tokens], actor,
+                                    lambda: stateact_call(actor, msgs_v, max_tokens=max_tokens, stop=[]))
             outputs: list[str] = []
             errors: set = set()      # env record indices whose output had no "Action:" (a step is used, "look" is run)
             dep = {"graph": None, "done": 0, "notes": {}, "blocked": {}, "hist_len": 1, "pointed": {},
@@ -1295,8 +1342,44 @@ def play(job: dict) -> dict:
             def dep_catch_up(v):   # feed the controller every record it has not seen: the command run and its feedback
                 if dep["graph"] is None:
                     from dep_graph import DepGraph
-                    dep["graph"] = DepGraph(v["task"], v["history"][0]["observation"],
-                                            hops=None if arm == "react_dep_graph" else 1)
+                    if arm == "react_dep_generic":
+                        from dep_graph_generic import GenericGraph
+                        dep["graph"] = GenericGraph(v["task"], v["history"][0]["observation"])
+                    elif arm == "react_dep_claim":
+                        from dep_graph_jev import ClaimGraph
+                        jev_dep = JevPlaces(job["jev_url"], job["jev_model"])
+
+                        def ask_claim(state, qs, op):
+                            return book.ask(arm, "jev", f"judge-depclaim-{op}", [state, qs], jev_dep,
+                                            lambda: jev_dep.ask(state, qs))
+                        dep["graph"] = ClaimGraph(v["task"], v["history"][0]["observation"], ask_claim)
+                    elif arm == "react_dep_checklist":
+                        from dep_graph_jev import ChecklistGraph
+                        jev_dep = JevPlaces(job["jev_url"], job["jev_model"])
+
+                        def ask_cl(state, qs, op):
+                            return book.ask(arm, "jev", f"judge-depchecklist-{op}", [state, qs], jev_dep,
+                                            lambda: jev_dep.ask(state, qs))
+                        dep["graph"] = ChecklistGraph(v["task"], v["history"][0]["observation"], ask_cl, REACT_STD_INSTRUCTION)
+                    elif arm == "react_dep_state_jev":
+                        from dep_graph_jev import StateReadGraph
+                        jev_dep = JevPlaces(job["jev_url"], job["jev_model"])
+
+                        def ask_sr(state, qs, op):
+                            return book.ask(arm, "jev", f"judge-depstatejev-{op}", [state, qs], jev_dep,
+                                            lambda: jev_dep.ask(state, qs))
+                        dep["graph"] = StateReadGraph(v["task"], v["history"][0]["observation"], ask_sr, REACT_STD_INSTRUCTION)
+                    elif arm == "react_dep_jev":
+                        from dep_graph_jev import JevGraph
+                        jev_dep = JevPlaces(job["jev_url"], job["jev_model"])
+
+                        def ask_jev(state, qs, op):
+                            return book.ask(arm, "jev", f"judge-depjev-{op}", [state, qs], jev_dep,
+                                            lambda: jev_dep.ask(state, qs))
+                        dep["graph"] = JevGraph(v["task"], v["history"][0]["observation"], ask_jev, REACT_STD_INSTRUCTION)
+                    else:
+                        dep["graph"] = DepGraph(v["task"], v["history"][0]["observation"],
+                                                hops=1 if arm == "react_dep" else None, off=DEP_OFF.get(arm, ()))
                 hist, g = v["history"], dep["graph"]
                 for i in range(dep["done"] + 1, len(hist)):
                     g.update(i, hist[i]["action"], hist[i]["observation"])
@@ -1309,8 +1392,10 @@ def play(job: dict) -> dict:
                 dep["hist_len"] = len(hist)
 
             def shown(i, obs):   # the agent's copy of record i (react_dep: blocked commands and the controller's notes)
-                if arm == "react_std":
+                if arm in ("react_std", "reflact"):
                     return obs
+                if arm == "vbl":
+                    return f"{obs}\n{vbl.focus[i]}" if i in vbl.focus else obs
                 if i in dep["blocked"]:
                     told, instead = dep["blocked"][i]
                     obs = told if instead == "look" else f"{told} Ran instead: {instead}. {obs}"
@@ -1319,11 +1404,19 @@ def play(job: dict) -> dict:
                 return obs
 
             def propose(v, cp):   # MPO's turns: the prompt, then the model's outputs and "Observation: ..." replies
+                nonlocal vbl
                 hist = v["history"]
-                if arm != "react_std":
+                if arm in (*DEP_ARMS, *PTR_ARMS):
                     dep_catch_up(v)
+                if arm == "vbl":
+                    if vbl is None:
+                        vbl = VBL(v["task"], hist[0]["observation"], vbl_ask, max_steps=job["max_steps"])
+                    vbl.observe(hist)
+                    vbl.prepare(hist)
                 task_text = stateact_first_observation(hist[0]["observation"] + "\n\nYour task is to: " + v["task"])
-                msgs = [{"role": "user", "content": react_std_prompt(icl[icl_key][0], task_text)}]
+                if vbl is not None and 0 in vbl.focus:
+                    task_text += "\n" + vbl.focus[0]
+                msgs = [{"role": "user", "content": react_std_prompt(icl[icl_key][0], task_text, instruction)}]
                 for i, out in enumerate(outputs):
                     obs = hist[i + 1]["observation"]
                     if obs.startswith("You arrive at loc "):
@@ -1332,6 +1425,8 @@ def play(job: dict) -> dict:
                              {"role": "user", "content": REACT_STD_ERROR if (i + 1) in errors else f"Observation: {shown(i + 1, obs)}"}]
                 mt = job.get("react_max_tokens", 512)
                 op = "actor-react-std" if mt == 512 else f"actor-react-std-t{mt}"   # own cache entries per output limit
+                if arm == "reflact":
+                    op = op.replace("react-std", "reflact")
                 out = book.ask(arm, "qwen", op, [msgs], actor,
                                lambda: stateact_call(actor, msgs, max_tokens=mt, stop=REACT_STD_STOP))
                 outputs.append(out)
@@ -1421,7 +1516,10 @@ def play(job: dict) -> dict:
                                     "blocked": {str(k): {"told": t, "ran_instead": r} for k, (t, r) in sorted(dep["blocked"].items())},
                                     "events": dep["graph"].events if dep["graph"] else [],
                                     "pointed_step": {str(k): v for k, v in sorted(dep["pointed"].items())},
-                                    "hops": dep["graph"].hops if dep["graph"] else None}} if arm in (*DEP_ARMS, *PTR_ARMS) else {}),
+                                    "hops": dep["graph"].hops if dep["graph"] else None,
+                                    "off": sorted(dep["graph"].off) if dep["graph"] else []}} if arm in (*DEP_ARMS, *PTR_ARMS) else {}),
+                  **({"vbl": {"events": vbl.events, "controller_calls": vbl.calls, "buffer": vbl.buffer,
+                              "focus": {str(k): t for k, t in sorted(vbl.focus.items())}}} if arm == "vbl" and vbl else {}),
                   "hints_shown": sum(not A.succeeded(h["observation"]) for h in hist[1:]) if arm == "hint" else 0,
                   "usage": {"judge": backend.usage.as_dict() if backend else
                             {"calls": llm_judge["calls"] or 0, "cache_hits": llm_judge["cache_hits"] or 0},
@@ -1443,7 +1541,8 @@ def play(job: dict) -> dict:
                                 {"agent": "standard ReAct (VBL App. F.3 / ReflAct App. K.1 / MPO)", "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca"} if arm == "react_std" else
                                 {"agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
                                  "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
-                                 "culprit_search": "one hop" if arm == "react_dep" else "multi-hop walk over the graph"} if arm in DEP_ARMS else
+                                 "culprit_search": "one hop" if arm == "react_dep" else "multi-hop walk over the graph",
+                                 "switched_off": sorted(DEP_OFF.get(arm, ()))} if arm in DEP_ARMS else
                                 {"agent": f"standard ReAct (as react_std) + {arm}: message at the dependency graph's trigger steps, see PTR_ARMS",
                                  "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca"} if arm in PTR_ARMS else
                                 {"note": "visited places kept by a decision model one record at a time (JEV_ARRIVED_Q); names from SELF_PLACES on r0",
@@ -1517,6 +1616,13 @@ LABEL = {"d1": "D1", "t0": "T0 (rule tracker)", "hint": "failure hint", "mw": "M
          "mw_v2": "MW-v2 (precondition writer + D1)",
          "loop": "LOOP (block repeats with no new observation)", "llmloop": "LLM judge + LOOP",
          "explore": "EXPLORE (unvisited places shown)", "selfexplore": "SELF-EXPLORE (model lists the places)", "jevexplore": "JEV-EXPLORE (decision model keeps the places)", "jevexplore_name": "JEV-EXPLORE + NAME CHECK", "jevexplore_hard": "JEV-EXPLORE + NAME CHECK (hard block)", "think_jev": "THINKING AGENT + OUR MODULE", "statejev": "FULL STATE (decision model) + NAME CHECK", "think_state": "THINKING AGENT + FULL STATE + NAME CHECK", "think_copy": "COPY STATE + THINK + NAME CHECK", "stateact": "STATEACT (published prompt, same games and model)", "react_std": "REACT (standard: VBL/ReflAct/MPO)", "react_std_t1536": "REACT (standard, 1536-token outputs)", "react_dep": "REACT + DEPENDENCY GRAPH", "react_dep_t1536": "REACT + DEPENDENCY GRAPH (1536-token outputs)", "react_dep_graph_t1536": "REACT + DEPENDENCY GRAPH, multi-hop walk",
+         "react_dep_noname_t1536": "DEPENDENCY GRAPH without the name comparison", "react_dep_nodone_t1536": "DEPENDENCY GRAPH without the transform-before-goal rule",
+         "react_dep_nocomp_t1536": "DEPENDENCY GRAPH without the completion check", "react_dep_state_t1536": "STATE REMINDERS ONLY (no assumptions, no walk back)", "react_dep_state_jev_t1536": "STATE REMINDERS ONLY, replies read by Jev (no reply parser)", "react_dep_checklist_t1536": "LEARNED CHECKLIST answered by Jev (no hand-written needs)",
+         "react_dep_jev_t1536": "DEPENDENCY GRAPH read by Jev (no game rules, no name comparison)",
+         "react_dep_claim_t1536": "DEPENDENCY GRAPH + Jev verifies object claims (no name comparison)",
+         "react_dep_generic_t1536": "GENERIC DEPENDENCY GRAPH (entities + effect only, no game rules)",
+         "reflact_t1536": "REFLACT (ReflAct App. K.1, 1536-token outputs)", "reflact": "REFLACT (ReflAct App. K.1)",
+         "vbl_t1536": "VBL (Verify-Backtrack Loop, reimplemented, 1536-token executor)", "vbl": "VBL (reimplemented)",
          "react_ptr_none_t1536": "REACT + 'This failed.' (placebo)", "react_ptr_recent_t1536": "REACT + points at the step before the failure",
          "react_ptr_random_t1536": "REACT + points at a random earlier step", "react_ptr_dep_t1536": "REACT + points at the dependency-graph culprit step", "stateact_chat": "STATEACT-CHAT (same prompt, chat turns)", "onecall": "ONE-CALL (agent lists places, then acts, same call)", "onecall_use": "ONE-CALL-USE (lists, then an action based on them, same call)", "loop_r3": "LOOP, up to 3 revisions", "llmloop_r3": "LLM judge + LOOP, up to 3 revisions", "mw_v2demo": "MW-v2demo (precondition writer + agent's demo + D1)"}
 
@@ -1622,7 +1728,7 @@ def main():
     ap.add_argument("--mw-k", type=int, default=3, help="mw arm: at most this many model-written conditions")
     ap.add_argument("--mw-writer", default="risks", choices=["risks", "v2", "v2demo"],
                     help="mw arm: condition writer (aeda/conditions.py); arm file is mw.json for risks, mw_<writer>.json otherwise")
-    ap.add_argument("--arm", default="d1", choices=["d1", "t0", "hint", "mw", "h1", "llm", "loop", "llmloop", "explore", "selfexplore", "jevexplore", "jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy", "onecall", "onecall_use", "stateact", "stateact_chat", "react_std", *DEP_ARMS, *PTR_ARMS],
+    ap.add_argument("--arm", default="d1", choices=["d1", "t0", "hint", "mw", "h1", "llm", "loop", "llmloop", "explore", "selfexplore", "jevexplore", "jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy", "onecall", "onecall_use", "stateact", "stateact_chat", "react_std", *REACT_FAMILY_EXTRA, *DEP_ARMS, *PTR_ARMS],
                     help="d1 = our method; t0 / hint = control arms (see the docstring)")
     ap.add_argument("--jev-url", default=os.getenv("JEV_URL", "http://127.0.0.1:8000/v1/systemone"),
                     help="jevexplore: System One endpoint (scripts/onejev_mac_server.py, flide serve, or TypeSafe)")
@@ -1636,19 +1742,29 @@ def main():
                     help="instead of the src games, sample this many unused valid_seen games per family "
                          "(clean/heat/cool); each runs the baseline (direct) first, then D1")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--actor-url", default="", help="agent model on a local OpenAI-compatible server instead of "
+                    "OpenRouter, e.g. http://127.0.0.1:8001/v1 (vLLM: scripts/serve_qwen_vllm.sh)")
+    ap.add_argument("--actor-model", default="Qwen3.5-9B", help="served model name with --actor-url")
     ap.add_argument("--exclude", default="",
                     help="comma list of protocol.json files of earlier --new-per-family runs; their games are not sampled again")
     ap.add_argument("--id-start", type=int, default=0,
                     help="first new-game number (default: after the highest id in --exclude, else 1)")
     a = ap.parse_args()
     tag = a.arm if a.arm != "mw" or a.mw_writer == "risks" else f"mw_{a.mw_writer}"
-    if a.arm in ("react_std", *DEP_ARMS, *PTR_ARMS) and a.react_max_tokens != 512:
+    if a.arm in ("react_std", *REACT_FAMILY_EXTRA, *DEP_ARMS, *PTR_ARMS) and a.react_max_tokens != 512:
         tag = f"{a.arm}_t{a.react_max_tokens}"   # keeps the 512-token runs (react_std.json) apart
     if a.arm in ("loop", "llmloop") and a.max_revisions != 1:
         tag = f"{a.arm}_r{a.max_revisions}"  # keeps the --max-revisions 1 results (loop.json) apart
-    if not os.getenv("OPENROUTER_API_KEY"):
-        ap.error("set OPENROUTER_API_KEY in this terminal")
-    if a.arm in ("jevexplore", "jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy"):  # fail now, not inside every game, when the decision model is not up
+    if not a.actor_url and not os.getenv("OPENROUTER_API_KEY") and not (ROOT / ".openrouter_key").is_file():
+        ap.error("set OPENROUTER_API_KEY in this terminal (or put it in .openrouter_key), or pass --actor-url")
+    if a.arm == "react_dep_checklist":   # the learned checklist must exist (step 2: scripts/check_checklist.py score)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from dep_graph_jev import load_checklist
+        _cl = load_checklist()
+        if not any(_cl.values()):
+            sys.exit("react_dep_checklist: no kept questions in data/learned/checklist_checked.json yet "
+                     "(run scripts/check_checklist.py ask, then score)")
+    if a.arm in ("jevexplore", "jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy", "react_dep_jev", "react_dep_claim", "react_dep_state_jev", "react_dep_checklist"):  # fail now, not inside every game, when the decision model is not up
         try:
             JevPlaces(a.jev_url, a.jev_model, timeout=120).ask(
                 {"record": {"action": "look", "observation": "Nothing happens."}},
@@ -1693,7 +1809,7 @@ def main():
              "route": route, "adapter": a.adapter, "fewshot": a.fewshot, "record_style": a.record_style,
              "max_revisions": a.max_revisions, "max_steps": a.max_steps, "arm": a.arm, "tag": tag, "mw_k": a.mw_k,
              "mw_writer": a.mw_writer, "jev_url": a.jev_url, "jev_model": a.jev_model, "no_baseline": a.no_baseline,
-             "react_max_tokens": a.react_max_tokens}
+             "react_max_tokens": a.react_max_tokens, "actor_url": a.actor_url, "actor_model": a.actor_model}
             for g in games]
     results, failed = [], []
     sys.path.insert(0, jobs[0]["runner"] if jobs else str(DEFAULT_RUNNER))  # so worker errors (providers.*) unpickle here
