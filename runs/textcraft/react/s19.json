@@ -1,0 +1,766 @@
+{
+ "seed": 19,
+ "goal": "minecraft:pink_banner",
+ "opening": "Crafting commands:\ncraft 2 pink dye using 1 red dye, 1 white dye\ncraft 1 pink banner using 6 pink wool, 1 stick\ncraft 4 jungle planks using 1 jungle logs\ncraft 1 white dye using 1 bone meal\ncraft 1 magenta bed using 3 magenta wool, 3 planks\ncraft 4 stick using 2 planks\ncraft 1 stick using 2 bamboo\ncraft 4 oak planks using 1 oak logs\ncraft 1 light blue wool using 1 light blue dye, 1 white wool\ncraft 4 spruce planks using 1 spruce logs\ncraft 1 red dye using 1 red tulip\ncraft 2 pink dye using 1 peony\ncraft 3 spruce fence using 2 stick, 4 spruce planks\ncraft 8 white terracotta using 8 terracotta, 1 white dye\ncraft 4 dark oak planks using 1 dark oak logs\ncraft 2 lead using 4 string, 1 slime ball\ncraft 3 pink carpet using 2 pink wool\ncraft 8 red stained glass pane using 8 glass pane, 1 red dye\ncraft 1 golden pickaxe using 2 stick, 3 gold ingot\ncraft 2 light gray dye using 1 gray dye, 1 white dye\ncraft 2 red dye using 1 rose bush\ncraft 1 red dye using 1 poppy\ncraft 1 pink dye using 1 pink tulip\ncraft 1 pink wool using 1 pink dye, 1 white wool\ncraft 1 white wool using 4 string\ncraft 4 acacia planks using 1 acacia logs\ncraft 3 bone meal using 1 bone\ncraft 1 red dye using 1 beetroot\ncraft 1 white dye using 1 lily of the valley\ncraft 4 crimson planks using 1 crimson stems\ncraft 4 warped planks using 1 warped stems\ncraft 1 wooden sword using 1 stick, 2 planks\ncraft 4 birch planks using 1 birch logs\n\nGoal: craft pink banner.",
+ "won": true,
+ "steps": 26,
+ "end": "success",
+ "history": [
+  {
+   "step": 1,
+   "output": "Thought: The goal is to craft a pink banner. The command is `craft 1 pink banner using 6 pink wool, 1 stick`. I need to gather 6 pink wool and 1 stick.\nFirst, let's look at how to get pink wool: `craft 1 pink wool using 1 pink dye, 1 white wool`.\nTo get pink dye, I see `craft 2 pink dye using 1 peony` or `craft 1 pink dye using 1 pink tulip`. Using a peony gives 2 dyes, which is efficient.\nTo get white wool, I see `craft 1 white wool using 4 string`.\nTo get string, I don't see a direct crafting command for string in the list, but I see `craft 2 lead using 4 string, 1 slime ball` (requires string) and `craft 1 white wool using 4 string`. Wait, I need to check if string is a base item. The prompt says \"Only base items can be obtained with get\". Since there is no `craft ... string` command, string must be a base item I can get.\nTo get a stick, I see `craft 4 stick using 2 planks` or `craft 1 stick using 2 bamboo`. Bamboo is likely a base item. Getting 1 stick via bamboo is efficient (2 bamboo -> 1 stick).\nPlan:\n1. Get 1 peony (for 2 pink dye).\n2. Get 4 string (for 1 white wool).\n3. Get 2 bamboo (for 1 stick).\n4. Craft 1 white wool using 4 string.\n5. Craft 1 pink dye using 1 peony (I have 2, will use 1).\n6. Craft 1 pink wool using 1 pink dye and 1 white wool.\n7. Repeat pink wool crafting to get 6 total.\n8. Craft 1 pink banner.\n\nLet's start by getting the base items needed. I'll get 1 peony, 4 string, and 2 bamboo.\n\nAction: get 1 peony",
+   "action": "get 1 peony",
+   "observation": "Got 1 peony"
+  },
+  {
+   "step": 2,
+   "output": "Thought: I have 1 peony. I need to craft pink dye from it. The command is `craft 2 pink dye using 1 peony`. This will give me 2 pink dye, which is enough for the 1 pink dye needed for one pink wool. I also still need 4 string for white wool and 2 bamboo for a stick. Let's craft the pink dye first.\nAction: craft 2 pink dye using 1 peony",
+   "action": "craft 2 pink dye using 1 peony",
+   "observation": "Crafted 2 minecraft:pink_dye"
+  },
+  {
+   "step": 3,
+   "output": "Thought: I have 2 pink dye. Now I need to get the other base items: 4 string (for white wool) and 2 bamboo (for a stick). I will get 4 string first.\nAction: get 4 string",
+   "action": "get 4 string",
+   "observation": "Got 4 string"
+  },
+  {
+   "step": 4,
+   "output": "Thought: I have 4 string. Now I can craft 1 white wool using the command `craft 1 white wool using 4 string`. After that, I will need to get 2 bamboo to craft a stick.\nAction: craft 1 white wool using 4 string",
+   "action": "craft 1 white wool using 4 string",
+   "observation": "Crafted 1 minecraft:white_wool"
+  },
+  {
+   "step": 5,
+   "output": "Thought: I have crafted 1 white wool. Now I need to get 2 bamboo to craft a stick. The command is `craft 1 stick using 2 bamboo`.\nAction: get 2 bamboo",
+   "action": "get 2 bamboo",
+   "observation": "Got 2 bamboo"
+  },
+  {
+   "step": 6,
+   "output": "Thought: I have 2 bamboo. I can now craft 1 stick using the command `craft 1 stick using 2 bamboo`. After getting the stick, I will need to craft pink wool. I have 2 pink dye and 1 white wool. I need 6 pink wool for the banner, so I will need to craft pink wool 6 times. Each time requires 1 pink dye and 1 white wool. I have enough pink dye for 2 pink wool, but I only have 1 white wool. I will need to craft more white wool. To craft more white wool, I need more string. I don't have a command to craft string, so string must be a base item I can get. I will first craft the stick, then get more string to make more white wool, then craft the pink wool.\n\nAction: craft 1 stick using 2 bamboo",
+   "action": "craft 1 stick using 2 bamboo",
+   "observation": "Crafted 1 minecraft:stick"
+  },
+  {
+   "step": 7,
+   "output": "Thought: I have crafted the stick. Now I need to craft 6 pink wool. The recipe is `craft 1 pink wool using 1 pink dye, 1 white wool`. I currently have 2 pink dye and 1 white wool. I can craft 2 pink wool now. After that, I will need 4 more white wool, which requires 4 more string each (total 16 string). I will get the necessary string and craft the remaining white wool, then craft the remaining pink wool.\n\nFirst, let's use the current materials to craft 2 pink wool.\nAction: craft 2 pink wool using 2 pink dye, 2 white wool",
+   "action": "craft 2 pink wool using 2 pink dye, 2 white wool",
+   "observation": "Could not find enough items to craft minecraft:pink_wool"
+  },
+  {
+   "step": 8,
+   "output": "Thought: The previous action failed because I tried to craft 2 pink wool but only had 1 white wool. The recipe requires 1 pink dye and 1 white wool per pink wool. I have 2 pink dye and 1 white wool, so I can only craft 1 pink wool right now. I need to craft 1 pink wool first, then get more string to craft more white wool to reach the total of 6 pink wool needed for the banner.\n\nAction: craft 1 pink wool using 1 pink dye, 1 white wool",
+   "action": "craft 1 pink wool using 1 pink dye, 1 white wool",
+   "observation": "Crafted 1 minecraft:pink_wool"
+  },
+  {
+   "step": 9,
+   "output": "Thought: I have crafted 1 pink wool. I need a total of 6 pink wool for the banner. I currently have 1 pink wool, so I need 5 more. To make 5 more pink wool, I need 5 pink dye and 5 white wool. I have 1 pink dye left (since I used 1 out of 2) and 0 white wool left (since I used 1 out of 1).\nTo get 5 white wool, I need 5 * 4 = 20 string. I can get string as a base item.\nTo get 5 pink dye, I can use the peony command again (`craft 2 pink dye using 1 peony`), which is efficient. I will need 3 more peonies to get 6 pink dye (enough for 5 wool + 1 extra).\nPlan:\n1. Get 20 string.\n2. Get 3 peonies.\n3. Craft 6 pink dye (using 3 peonies).\n4. Craft 5 white wool (using 20 string).\n5. Craft 5 pink wool (using 5 pink dye and 5 white wool).\n6. Total pink wool will be 1 + 5 = 6.\n7. Craft the pink banner.\n\nFirst, I will get the 20 string needed for the white wool.\nAction: get 20 string",
+   "action": "get 20 string",
+   "observation": "Got 20 string"
+  },
+  {
+   "step": 10,
+   "output": "Thought: I have 20 string. I need to craft 5 more white wool to have a total of 6 (I already have 1). The recipe is `craft 1 white wool using 4 string`. So I need to craft 5 white wool using 20 string. After that, I will need to get more pink dye. I have 1 pink dye left (started with 2, used 1). I need 5 more pink dye for the remaining 5 pink wool. I can get pink dye from peonies (`craft 2 pink dye using 1 peony`). I will need 3 peonies to get 6 pink dye (enough for 5 needed + 1 extra). Let's first craft the 5 white wool.\nAction: craft 5 white wool using 20 string",
+   "action": "craft 5 white wool using 20 string",
+   "observation": "Could not find a valid recipe for ItemTagWithCount(item_tag=ItemTag(tag=None, item_id='minecraft:white_wool'), count=5)"
+  },
+  {
+   "step": 11,
+   "output": "Thought: The previous action failed because the game does not support crafting multiple items of the same type in a single command (e.g., `craft 5 white wool`). I must craft them one by one. I have 20 string and need 5 white wool. I will craft 1 white wool now, then repeat the process 4 more times. After getting the white wool, I will need to get more pink dye. I have 1 pink dye left and need 5 more for the remaining 5 pink wool. I will get 3 peonies to craft 6 pink dye.\n\nFirst, craft 1 white wool.\nAction: craft 1 white wool using 4 string",
+   "action": "craft 1 white wool using 4 string",
+   "observation": "Crafted 1 minecraft:white_wool"
+  },
+  {
+   "step": 12,
+   "output": "Thought: I have crafted 1 white wool. I need 4 more white wool to reach the total of 5 needed (since I already have 1 pink wool and need 6 total). I have 16 string left (started with 20, used 4). I will craft the remaining 4 white wool one by one. After that, I will need to get pink dye. I have 1 pink dye left and need 5 more. I will get 3 peonies to craft 6 pink dye.\n\nFirst, craft the second white wool.\nAction: craft 1 white wool using 4 string",
+   "action": "craft 1 white wool using 4 string",
+   "observation": "Crafted 1 minecraft:white_wool"
+  },
+  {
+   "step": 13,
+   "output": "Thought: I have crafted 2 white wool so far. I need 3 more to reach the total of 5 needed (since I already have 1 pink wool and need 6 total). I have 12 string left (started with 20, used 4+4). I will craft the remaining 3 white wool one by one. After that, I will need to get pink dye. I have 1 pink dye left and need 5 more. I will get 3 peonies to craft 6 pink dye.\n\nFirst, craft the third white wool.\nAction: craft 1 white wool using 4 string",
+   "action": "craft 1 white wool using 4 string",
+   "observation": "Crafted 1 minecraft:white_wool"
+  },
+  {
+   "step": 14,
+   "output": "Thought: I have crafted 3 white wool so far. I need 2 more to reach the total of 5 needed (since I already have 1 pink wool and need 6 total). I have 8 string left (started with 20, used 4+4+4). I will craft the remaining 2 white wool one by one. After that, I will need to get pink dye. I have 1 pink dye left and need 5 more. I will get 3 peonies to craft 6 pink dye.\n\nFirst, craft the fourth white wool.\nAction: craft 1 white wool using 4 string",
+   "action": "craft 1 white wool using 4 string",
+   "observation": "Crafted 1 minecraft:white_wool"
+  },
+  {
+   "step": 15,
+   "output": "Thought: I have crafted 4 white wool so far. I need 1 more to reach the total of 5 needed (since I already have 1 pink wool and need 6 total). I have 4 string left (started with 20, used 4+4+4+4). I will craft the last white wool. After that, I will need to get pink dye. I have 1 pink dye left and need 5 more. I will get 3 peonies to craft 6 pink dye.\n\nFirst, craft the fifth white wool.\nAction: craft 1 white wool using 4 string",
+   "action": "craft 1 white wool using 4 string",
+   "observation": "Crafted 1 minecraft:white_wool"
+  },
+  {
+   "step": 16,
+   "output": "Thought: I now have 5 white wool (plus the 1 I crafted earlier, making 6 total) and 1 pink dye left. I need 5 more pink dye to craft the remaining 5 pink wool. I will get 3 peonies to craft 6 pink dye (using the command `craft 2 pink dye using 1 peony`). This will give me enough pink dye to finish the 5 pink wool and have 1 extra.\n\nAction: get 3 peony",
+   "action": "get 3 peony",
+   "observation": "Got 3 peony"
+  },
+  {
+   "step": 17,
+   "output": "Thought: I have 3 peonies. I need to craft 6 pink dye to have enough for the remaining 5 pink wool (I currently have 1 pink dye left). The command `craft 2 pink dye using 1 peony` is efficient. I will craft 6 pink dye using all 3 peonies. After that, I will craft the remaining 5 pink wool using the 5 white wool I have and the 5 pink dye I just crafted. Then I will craft the pink banner.\n\nAction: craft 6 pink dye using 3 peony",
+   "action": "craft 6 pink dye using 3 peony",
+   "observation": "Could not find a valid recipe for ItemTagWithCount(item_tag=ItemTag(tag=None, item_id='minecraft:pink_dye'), count=6)"
+  },
+  {
+   "step": 18,
+   "output": "Thought: The previous action failed because the game does not support crafting multiple items of the same type in a single command (e.g., `craft 6 pink dye`). I must craft them one by one. I have 3 peonies and need 6 pink dye. I will craft 2 pink dye using 1 peony, then repeat this process for the other two peonies. After getting the dye, I will craft the remaining 5 pink wool and finally the banner.\n\nFirst, craft 2 pink dye using 1 peony.\nAction: craft 2 pink dye using 1 peony",
+   "action": "craft 2 pink dye using 1 peony",
+   "observation": "Crafted 2 minecraft:pink_dye"
+  },
+  {
+   "step": 19,
+   "output": "Thought: I have crafted 2 pink dye. I have 2 peonies left. I need 4 more pink dye to reach the total of 6 (I currently have 1 original + 2 new = 3, need 5 more for the 5 pink wool). Wait, let's re-calculate.\nCurrent inventory status:\n- Pink wool: 1\n- White wool: 5 (Total needed: 6)\n- Pink dye: 3 (1 original + 2 crafted)\n- Peonies: 2\n\nTo make 5 more pink wool, I need 5 pink dye and 5 white wool.\nI have 5 white wool.\nI have 3 pink dye. I need 5. So I need 2 more pink dye.\nI have 2 peonies. Each peony makes 2 pink dye. So 2 peonies will make 4 pink dye.\nTotal pink dye will be 3 + 4 = 7. This is enough (need 5).\nSo I will craft 2 pink dye using the remaining 2 peonies. Then I will craft 5 pink wool. Then the banner.\n\nAction: craft 2 pink dye using 1 peony",
+   "action": "craft 2 pink dye using 1 peony",
+   "observation": "Crafted 2 minecraft:pink_dye"
+  },
+  {
+   "step": 20,
+   "output": "Thought: I have crafted another 2 pink dye. Now I have a total of 5 pink dye (1 original + 2 + 2) and 5 white wool. I need to craft 5 pink wool using these materials. I will craft them one by one. After getting 5 pink wool, I will have 6 pink wool in total (1 + 5), which is enough to craft the pink banner.\n\nAction: craft 1 pink wool using 1 pink dye, 1 white wool",
+   "action": "craft 1 pink wool using 1 pink dye, 1 white wool",
+   "observation": "Crafted 1 minecraft:pink_wool"
+  },
+  {
+   "step": 21,
+   "output": "Thought: I have crafted 1 pink wool. I need 4 more to reach the total of 6. I have 4 pink dye and 4 white wool left. I will craft the remaining 4 pink wool one by one. After that, I will craft the pink banner.\n\nAction: craft 1 pink wool using 1 pink dye, 1 white wool",
+   "action": "craft 1 pink wool using 1 pink dye, 1 white wool",
+   "observation": "Crafted 1 minecraft:pink_wool"
+  },
+  {
+   "step": 22,
+   "output": "Thought: I have crafted 2 pink wool so far (plus the initial 1, total 3). I need 3 more to reach the total of 6. I have 3 pink dye and 3 white wool left. I will craft the remaining 3 pink wool one by one. After that, I will craft the pink banner.\n\nAction: craft 1 pink wool using 1 pink dye, 1 white wool",
+   "action": "craft 1 pink wool using 1 pink dye, 1 white wool",
+   "observation": "Crafted 1 minecraft:pink_wool"
+  },
+  {
+   "step": 23,
+   "output": "Thought: I have crafted 4 pink wool so far (plus the initial 1, total 5). I need 1 more to reach the total of 6. I have 2 pink dye and 2 white wool left. I will craft the last pink wool. After that, I will have 6 pink wool and 1 stick, which are the requirements for the pink banner.\n\nAction: craft 1 pink wool using 1 pink dye, 1 white wool",
+   "action": "craft 1 pink wool using 1 pink dye, 1 white wool",
+   "observation": "Crafted 1 minecraft:pink_wool"
+  },
+  {
+   "step": 24,
+   "output": "Thought: I have now crafted 6 pink wool (1 initial + 5 subsequent) and have 1 stick. The goal is to craft a pink banner. The command is `craft 1 pink banner using 6 pink wool, 1 stick`. I have all the required materials.\n\nAction: craft 1 pink banner using 6 pink wool, 1 stick",
+   "action": "craft 1 pink banner using 6 pink wool, 1 stick",
+   "observation": "Could not find enough items to craft minecraft:pink_banner"
+  },
+  {
+   "step": 25,
+   "output": "Thought: The previous action failed because I did not have enough items. Let's re-verify the counts.\nGoal: 1 pink banner.\nRecipe: 6 pink wool, 1 stick.\n\nMy inventory tracking:\n1. Initial state after getting peony, string, bamboo, crafting stick:\n   - Pink dye: 2 (from peony)\n   - White wool: 1 (from string)\n   - Stick: 1\n   - Pink wool: 0\n\n2. Crafted 1 pink wool (used 1 dye, 1 white wool):\n   - Pink dye: 1\n   - White wool: 0\n   - Pink wool: 1\n\n3. Got 20 string, crafted 5 white wool (one by one):\n   - White wool: 5\n   - Pink dye: 1\n\n4. Got 3 peonies, crafted 4 pink dye (2 per peony):\n   - Pink dye: 1 + 4 = 5\n   - White wool: 5\n   - Pink wool: 1\n\n5. Crafted 4 more pink wool (one by one):\n   - Used 4 pink dye, 4 white wool.\n   - Remaining Pink dye: 5 - 4 = 1.\n   - Remaining White wool: 5 - 4 = 1.\n   - Total Pink wool: 1 (initial) + 4 = 5.\n\nWait, I need 6 pink wool. I only have 5.\nLet's re-read the turn history carefully.\n- Turn 14: `craft 1 pink wool` -> Total 1.\n- Turn 15: `craft 1 pink wool` -> Total 2.\n- Turn 16: `craft 1 pink wool` -> Total 3.\n- Turn 17: `craft 1 pink wool` -> Total 4.\n- Turn 18: `craft 1 pink wool` -> Total 5.\n\nYes, I only have 5 pink wool. I need 6.\nI have 1 pink dye and 1 white wool left. I can craft 1 more pink wool.\nThen I will have 6 pink wool and can craft the banner.\n\nAction: craft 1 pink wool using 1 pink dye, 1 white wool",
+   "action": "craft 1 pink wool using 1 pink dye, 1 white wool",
+   "observation": "Crafted 1 minecraft:pink_wool"
+  },
+  {
+   "step": 26,
+   "output": "Thought: I have now crafted 6 pink wool (1 initial + 5 subsequent) and have 1 stick. The goal is to craft a pink banner. The command is `craft 1 pink banner using 6 pink wool, 1 stick`. I have all the required materials.\n\nAction: craft 1 pink banner using 6 pink wool, 1 stick",
+   "action": "craft 1 pink banner using 6 pink wool, 1 stick",
+   "observation": "Crafted 1 minecraft:pink_banner"
+  }
+ ],
+ "usage": [
+  {
+   "prompt_tokens": 1139,
+   "completion_tokens": 456,
+   "total_tokens": 1595,
+   "cost": 0.0002279,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 576,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0002279,
+    "upstream_inference_prompt_cost": 0.0001139,
+    "upstream_inference_completions_cost": 0.000114
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 1609,
+   "completion_tokens": 97,
+   "total_tokens": 1706,
+   "cost": 0.00018515,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 576,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00018515,
+    "upstream_inference_prompt_cost": 0.0001609,
+    "upstream_inference_completions_cost": 2.425e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 1727,
+   "completion_tokens": 52,
+   "total_tokens": 1779,
+   "cost": 0.0001857,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1152,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0001857,
+    "upstream_inference_prompt_cost": 0.0001727,
+    "upstream_inference_completions_cost": 1.3e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 1795,
+   "completion_tokens": 59,
+   "total_tokens": 1854,
+   "cost": 0.00019425,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1152,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00019425,
+    "upstream_inference_prompt_cost": 0.0001795,
+    "upstream_inference_completions_cost": 1.475e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 1874,
+   "completion_tokens": 44,
+   "total_tokens": 1918,
+   "cost": 0.0001984,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1728,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0001984,
+    "upstream_inference_prompt_cost": 0.0001874,
+    "upstream_inference_completions_cost": 1.1e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 1934,
+   "completion_tokens": 184,
+   "total_tokens": 2118,
+   "cost": 0.0002394,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1728,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0002394,
+    "upstream_inference_prompt_cost": 0.0001934,
+    "upstream_inference_completions_cost": 4.6e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 2137,
+   "completion_tokens": 141,
+   "total_tokens": 2278,
+   "cost": 0.00024895,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 576,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00024895,
+    "upstream_inference_prompt_cost": 0.0002137,
+    "upstream_inference_completions_cost": 3.525e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 2302,
+   "completion_tokens": 115,
+   "total_tokens": 2417,
+   "cost": 0.00025895,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1728,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00025895,
+    "upstream_inference_prompt_cost": 0.0002302,
+    "upstream_inference_completions_cost": 2.875e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 2438,
+   "completion_tokens": 307,
+   "total_tokens": 2745,
+   "cost": 0.00032055,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1728,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00032055,
+    "upstream_inference_prompt_cost": 0.0002438,
+    "upstream_inference_completions_cost": 7.675e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 2762,
+   "completion_tokens": 176,
+   "total_tokens": 2938,
+   "cost": 0.0003202,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 2304,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0003202,
+    "upstream_inference_prompt_cost": 0.0002762,
+    "upstream_inference_completions_cost": 4.4e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 2981,
+   "completion_tokens": 145,
+   "total_tokens": 3126,
+   "cost": 0.00033435,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 2304,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00033435,
+    "upstream_inference_prompt_cost": 0.0002981,
+    "upstream_inference_completions_cost": 3.625e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 3146,
+   "completion_tokens": 132,
+   "total_tokens": 3278,
+   "cost": 0.0003476,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 2880,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0003476,
+    "upstream_inference_prompt_cost": 0.0003146,
+    "upstream_inference_completions_cost": 3.3e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 3298,
+   "completion_tokens": 134,
+   "total_tokens": 3432,
+   "cost": 0.0003633,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 1728,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0003633,
+    "upstream_inference_prompt_cost": 0.0003298,
+    "upstream_inference_completions_cost": 3.35e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 3452,
+   "completion_tokens": 135,
+   "total_tokens": 3587,
+   "cost": 0.00037895,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 2880,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00037895,
+    "upstream_inference_prompt_cost": 0.0003452,
+    "upstream_inference_completions_cost": 3.375e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 3607,
+   "completion_tokens": 132,
+   "total_tokens": 3739,
+   "cost": 0.0003937,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 2880,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0003937,
+    "upstream_inference_prompt_cost": 0.0003607,
+    "upstream_inference_completions_cost": 3.3e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 3759,
+   "completion_tokens": 105,
+   "total_tokens": 3864,
+   "cost": 0.00040215,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 576,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00040215,
+    "upstream_inference_prompt_cost": 0.0003759,
+    "upstream_inference_completions_cost": 2.625e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 3881,
+   "completion_tokens": 122,
+   "total_tokens": 4003,
+   "cost": 0.0004186,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 3456,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0004186,
+    "upstream_inference_prompt_cost": 0.0003881,
+    "upstream_inference_completions_cost": 3.05e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4047,
+   "completion_tokens": 128,
+   "total_tokens": 4175,
+   "cost": 0.0004367,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 3456,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0004367,
+    "upstream_inference_prompt_cost": 0.0004047,
+    "upstream_inference_completions_cost": 3.2e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4196,
+   "completion_tokens": 266,
+   "total_tokens": 4462,
+   "cost": 0.0004861,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 4032,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0004861,
+    "upstream_inference_prompt_cost": 0.0004196,
+    "upstream_inference_completions_cost": 6.65e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4483,
+   "completion_tokens": 107,
+   "total_tokens": 4590,
+   "cost": 0.00047505,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 4032,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00047505,
+    "upstream_inference_prompt_cost": 0.0004483,
+    "upstream_inference_completions_cost": 2.675e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4611,
+   "completion_tokens": 78,
+   "total_tokens": 4689,
+   "cost": 0.0004806,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 4032,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0004806,
+    "upstream_inference_prompt_cost": 0.0004611,
+    "upstream_inference_completions_cost": 1.95e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4710,
+   "completion_tokens": 90,
+   "total_tokens": 4800,
+   "cost": 0.0004935,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 2880,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0004935,
+    "upstream_inference_prompt_cost": 0.000471,
+    "upstream_inference_completions_cost": 2.25e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4821,
+   "completion_tokens": 99,
+   "total_tokens": 4920,
+   "cost": 0.00050685,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 4032,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00050685,
+    "upstream_inference_prompt_cost": 0.0004821,
+    "upstream_inference_completions_cost": 2.475e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 4941,
+   "completion_tokens": 77,
+   "total_tokens": 5018,
+   "cost": 0.00051335,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 4608,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00051335,
+    "upstream_inference_prompt_cost": 0.0004941,
+    "upstream_inference_completions_cost": 1.925e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 5041,
+   "completion_tokens": 508,
+   "total_tokens": 5549,
+   "cost": 0.0006311,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 4608,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0006311,
+    "upstream_inference_prompt_cost": 0.0005041,
+    "upstream_inference_completions_cost": 0.000127
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  },
+  {
+   "prompt_tokens": 5570,
+   "completion_tokens": 77,
+   "total_tokens": 5647,
+   "cost": 0.00057625,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 576,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.00057625,
+    "upstream_inference_prompt_cost": 0.000557,
+    "upstream_inference_completions_cost": 1.925e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  }
+ ]
+}

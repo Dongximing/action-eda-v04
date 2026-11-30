@@ -3,8 +3,8 @@
 the ALFWorld runs: qwen/qwen3.5-9b on OpenRouter, standard ReAct (Thought/Action), temperature 0, reasoning off,
 1536-token outputs, fixed provider route, no answer reuse.
 
-  .venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react --seeds 0-199
-  .venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react --seeds 0-19 --workers 8
+  .venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react_v2 --seeds 0-199
+  .venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react_v2 --seeds 0-19 --workers 8
 
 Test games are seeds 0-199 (the ADaPT / StateAct test set size). The one demonstration in the prompt is seed 200,
 solved by the recipe list of its opening and checked step by step in the environment (see DEMO), so no test game is
@@ -39,8 +39,11 @@ INSTRUCTION = (
     "The available actions are:\n1. get <count> <item>\n2. craft <count> <item> using <count> <item>, <count> <item>, ...\n"
     "3. inventory\n"
     "Only base items can be obtained with get; every other item has to be crafted with one of the listed crafting "
-    "commands, written exactly as listed. If the environment says \"Could not ...\", the previous action had no "
-    "effect and you should try something else.")
+    "commands, with the counts as listed (to make more, run the command again). An ingredient in a listed command "
+    "can be a group name such as planks or logs: in your command, name the item of that group you have, e.g. "
+    "oak planks for planks. If the environment says \"Could not ...\", the previous action had no effect and you "
+    "should try something else.")
+PROMPT_VERSION = 2   # 1 (runs/textcraft/react, 20 games): said "written exactly as listed", wrong for group names
 STOP = ["\nObservation:", "\nTask:", "\n---"]
 ERROR_REPLY = "Observation: Error Input. Your input must contains 'Action: '"
 DEMO_SEED = 200
@@ -57,7 +60,9 @@ DEMO = [
 
 
 def make_env():
+    import textcraft.crafting_tree as CT
     from textcraft.env import TextCraft
+    CT.print = lambda *a, **k: None      # silence its "Wrong Item Count for: ..." debug line (the reply says it)
     return TextCraft(minecraft_dir=str(importlib.resources.files("textcraft") / "data"))
 
 
@@ -141,7 +146,7 @@ def main():
     a = ap.parse_args()
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    config = {"env": "textcraft 0.0.3", "agent": "react", "seeds": a.seeds, "max_steps": a.max_steps,
+    config = {"env": "textcraft 0.0.3", "agent": "react", "prompt_version": PROMPT_VERSION, "seeds": a.seeds, "max_steps": a.max_steps,
               "max_tokens": a.max_tokens, "demo_seed": DEMO_SEED, "route": os.getenv("OR_PROVIDER", "parasail")}
     (out / "run_config.json").write_text(json.dumps(config, indent=1))
     todo = [s for s in seeds_of(a.seeds) if not (out / f"s{s}.json").exists()]     # rerun resumes

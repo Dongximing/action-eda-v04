@@ -4,6 +4,24 @@
 
 这一版做的是**离线对比**：给定同一组 (claim, 历史前缀) 样本，各方法用同一个决策模型给出判断，再按分层统计和配对 bootstrap 比较。在线接入主 Agent（§6.3）还没写。
 
+## 在另一台电脑上跑 TextCraft 200 局（ReAct 基线）
+
+只需要 Python 3.10+ 和 OpenRouter key，不需要 Jev，也不需要 ALFWorld。
+
+```bash
+git pull                                                     # 分支 jev-reader-and-learned-checklist
+python3 -m venv .venv-textcraft && .venv-textcraft/bin/pip install textcraft    # 只需一次
+export OPENROUTER_API_KEY=...                                # 或把 key 存进仓库根目录的 .openrouter_key（git 忽略）
+.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react_v2 --seeds 0-199
+```
+
+- 8 局并行，一局大约 1–4 分钟，200 局大约 1–2 小时。中断了用同一条命令再跑，会跳过已完成的局。
+- 每完成一局打印一行，例如 `s4: WIN  in 29 steps (minecraft:purple_banner)`，最后打印 `won X/200`。
+- 结果：每局一个 `runs/textcraft/react_v2/s<种子>.json`，汇总在 `runs/textcraft/react_v2/summary.json`（赢了几局、输掉的种子）。**不能 push 的话，把 `summary.json` 的内容贴回来就够了。**
+- 设置和 ALFWorld 一样：qwen3.5-9b、标准 ReAct、temperature 0、关闭推理、每次最多输出 1536 token、parasail 线路、每局最多 40 步。测试局是种子 0–199，提示词里的示范是种子 200（自动解出，逐步验证过）。
+- 提示词版本 2：说明了配方里的原料可能是类别名（例如 planks），合成时要写成手里具体的物品（例如 oak planks），每次合成的数量要照配方写，要多做就重复执行。版本 1 写的是"照抄配方"，对类别名是错的，前 20 局（`runs/textcraft/react`，15/20）里有 2 局因此输掉。
+- 详细说明见 [docs/checklist_route.md](docs/checklist_route.md) 的"第二个环境：TextCraft"一节。
+
 ## 最新进展（2026-11-29）：去掉手写规则——Jev 读回复 + 学出来的检查清单
 
 > 检查清单路线的完整说明（先导实验怎么跑的、每份清单在哪里、每次检查问了什么怎么看、怎么接着做）：**[docs/checklist_route.md](docs/checklist_route.md)**。

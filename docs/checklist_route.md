@@ -131,10 +131,16 @@ Jev 的原始请求和回答在同一个文件夹的 `calls.sqlite` 里（表 `r
 
 ```bash
 python3 -m venv .venv-textcraft && .venv-textcraft/bin/pip install textcraft     # 只需一次
-.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react --seeds 0-19     # 先小跑 20 局
-.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react --seeds 0-199    # 全部，中断可续跑
+.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react_v2 --seeds 0-19     # 先小跑 20 局
+.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react_v2 --seeds 0-199    # 全部，中断可续跑
 ```
 
 每局一个 `s<种子>.json`（开局、每一步模型的输出、命令、回复），汇总在 `summary.json`（赢了几局、哪些局输了）。和 ALFWorld 一样，之后在 ReAct 输掉的局上测我们的方法：TextCraft 的状态是背包和配方，小本子和清单都要换成 TextCraft 的，框架不变。
 
 两个坑：textcraft 0.0.3 的默认数据路径在新版 Python 上会出错（脚本里已传入路径绕过）；命令必须和开局列出的配方写法完全一致（原料有时是类别名，比如 "planks"）。Codex 写的 `run_prefix_textcraft.py` 没用：它 `from textcraft import TextCraft` 会导入失败，而且没有示范对局。
+
+### TextCraft 前 20 局（提示词版本 1）：15/20
+
+结果在 `runs/textcraft/react/`。输掉的 5 局：s13（purple bed）和 s14（blue bed）卡在配方里的类别名 `planks`——必须写成 `oak planks` 才能合成（在环境里验证过：`craft 1 purple bed using 3 purple wool, 3 oak planks` → Crafted），而版本 1 的提示词要求"照抄配方"；s3（lodestone）把同一个合成命令重复 17 次、数量没算对；s5（cyan banner）做齐 6 份青色羊毛却忘了还要 1 根木棍；s17（light blue banner）一份一份做羊毛，40 步不够。屏幕上大量的 `Wrong Item Count for: ...` 是 textcraft 自己的调试输出（agent 把配方两边的数量都乘了倍数），不是输局；版本 2 已把它关掉。
+
+提示词版本 2（`PROMPT_VERSION = 2`）改了这一句规则说明，是看了这 20 局之后改的：改的是一句写错的游戏规则，不是为了提分。正式的 200 局用版本 2，结果放 `runs/textcraft/react_v2/`。
