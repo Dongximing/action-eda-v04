@@ -124,3 +124,17 @@ Jev 的原始请求和回答在同一个文件夹的 `calls.sqlite` 里（表 `r
 2. **用筛选后的清单跑 35 局**：`scripts/run_arm35.sh react_dep_checklist`，默认就读 `checklist_checked.json`。
 3. **全部用 qwen（方案 2，不用 Jev，更快）**：`scripts/run_qwen_plan2.sh`。
 4. **还缺的题**："拿的东西是不是任务要的"在 take 和 put 下面都没有候选题（u047、u083 就输在这里），"拿东西时手要空"也没有。要补上这些，得在第 1 步多给模型一些赢局 / 输局的对比，或者换一个更强的模型来出题。
+
+## 第二个环境：TextCraft（ReAct 基线已接好）
+
+`scripts/run_textcraft.py`：和 ALFWorld 用同一个 agent（qwen3.5-9b，OpenRouter，parasail 线路，标准 ReAct，temperature 0，关闭推理，每次最多输出 1536 个 token，不复用旧答案），每局最多 40 步（和 ADaPT 一样）。测试局是种子 0–199（ADaPT / StateAct 的测试集大小）。提示词里的示范对局是种子 200：根据开局给出的配方自动解出，并在环境里逐步验证过，所以没有用到任何测试局。
+
+```bash
+python3 -m venv .venv-textcraft && .venv-textcraft/bin/pip install textcraft     # 只需一次
+.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react --seeds 0-19     # 先小跑 20 局
+.venv-textcraft/bin/python scripts/run_textcraft.py --out runs/textcraft/react --seeds 0-199    # 全部，中断可续跑
+```
+
+每局一个 `s<种子>.json`（开局、每一步模型的输出、命令、回复），汇总在 `summary.json`（赢了几局、哪些局输了）。和 ALFWorld 一样，之后在 ReAct 输掉的局上测我们的方法：TextCraft 的状态是背包和配方，小本子和清单都要换成 TextCraft 的，框架不变。
+
+两个坑：textcraft 0.0.3 的默认数据路径在新版 Python 上会出错（脚本里已传入路径绕过）；命令必须和开局列出的配方写法完全一致（原料有时是类别名，比如 "planks"）。Codex 写的 `run_prefix_textcraft.py` 没用：它 `from textcraft import TextCraft` 会导入失败，而且没有示范对局。
