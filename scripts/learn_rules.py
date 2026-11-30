@@ -108,7 +108,8 @@ def _read_one(s, ask, R, StateReadGraph, form):
     rows = []
     for t in range(1, min(len(H), s["records"] + 1)):
         cmd, obs = H[t].get("action") or "", H[t].get("observation") or ""
-        before = {"at": g.loc, "holding": g.held, "closed": sorted(p for p, (c, _) in g.closed.items() if c)}
+        before = {"at": g.loc, "holding": g.held, "closed": sorted(p for p, (c, _) in g.closed.items() if c),
+                  "open": sorted(p for p, (c, _) in g.closed.items() if not c)}
         f, args = form(cmd, g.places)
         seen = {e: g.where[e][0] for e in args if e in g.where}     # where each named object was last seen
         g.update(t, cmd, obs)

@@ -1211,7 +1211,9 @@ class TestDepGraphJev(unittest.TestCase):
             if op == "checklist":
                 asked.append(state)
                 place = state["command"].split(" from ")[-1]
-                return {"answers": {k: {"noul": 1.0 if state["notebook"]["agent is at"] == place else 0.0} for k in qs}}
+                assert all(q["type"] == "choice" and set(q["criteria"]) == {"yes", "no", "not shown"} for q in qs.values())
+                return {"answers": {k: {"choice": "yes" if state["notebook"]["agent is at"] == place else "no"}
+                                    for k in qs}}
             return base(state, qs, op)
         g = ChecklistGraph("put some cloth in cabinet.",
                            "You are in the middle of a room. Looking quickly around you, you see a cabinet 1, "
@@ -1226,6 +1228,29 @@ class TestDepGraphJev(unittest.TestCase):
         self.assertIsNone(g.before(2, "go to sinkbasin 1"))            # no checklist for go: not asked
         self.assertEqual(len(asked), 2)
         self.assertIsNone(g.after(2, "take cloth 1 from handtowelholder 1", "Nothing happens.", True))
+
+    def test_checklist_not_shown_lets_the_command_run_and_the_notebook_states_named_things(self):
+        """The pilot's failure: "not known" must not stop a command; only a "no" does."""
+        from dep_graph_jev import ChecklistGraph
+        base, seen = self.fake([]), []
+
+        def ask(state, qs, op):
+            if op == "checklist":
+                seen.append(state["notebook"])
+                return {"answers": {k: {"choice": "not shown"} for k in qs}}
+            return base(state, qs, op)
+        g = ChecklistGraph("put some saltshaker on cabinet.",
+                           "You are in the middle of a room. Looking quickly around you, you see a cabinet 1, "
+                           "a cabinet 2, and a drawer 1.", ask, guide="actions",
+                           checklist={"put": ["Is the receptacle named in the command currently open?"]})
+        g.update(1, "go to cabinet 2", "You arrive at cabinet 2. The cabinet 2 is closed.")
+        g.update(2, "open cabinet 2", "You open the cabinet 2. The cabinet 2 is open. In it, you see nothing.")
+        self.assertIsNone(g.before(3, "put saltshaker 1 in/on cabinet 1"))
+        facts = seen[-1]["what the notebook says about each thing named in the command"]
+        self.assertEqual(facts["cabinet 1"], "nothing read about it yet")
+        g.before(4, "put saltshaker 1 in/on cabinet 2")
+        self.assertIn("read as open", seen[-1]["what the notebook says about each thing named in the command"]["cabinet 2"])
+        self.assertEqual(g.events[-1]["no"], [])
 
     def test_retraction_when_the_only_candidate_was_the_wrong_object(self):
         """Jev's comparison backs handtowel while it is the only kind seen; the sink is blamed; once a cloth is seen

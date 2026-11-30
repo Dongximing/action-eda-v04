@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 A=${1:?arm name, e.g. react_dep_checklist}
 shift                                         # any further arguments go to run_online.py (e.g. --reader qwen)
 PY=${ALFWORLD_PYTHON:-$HOME/state-audit-pilot/.venv/bin/python}   # the venv with textworld + alfworld
-G=u007,u008,u013,u025,u030,u033,u042,u043,u046,u047,u049,u055,u056,u072,u074,u079,u081,u083,u095,u097,u101,u102,u103,u107,u108,u109,u110,u111,u115,u117,u119,u122,u124,u129,u132
+G=${GAMES:-u007,u008,u013,u025,u030,u033,u042,u043,u046,u047,u049,u055,u056,u072,u074,u079,u081,u083,u095,u097,u101,u102,u103,u107,u108,u109,u110,u111,u115,u117,u119,u122,u124,u129,u132}   # GAMES=u013,u047,... runs a subset
 OUT=${OUT:-runs/online/fresh_$A}   # OUT=... keeps a pilot apart
 mkdir -p "$OUT" && cp -n runs/online/fresh_react_dep_state/protocol.json "$OUT/" 2>/dev/null || true
 "$PY" scripts/run_online.py --out "$OUT" --arm "$A" --no-baseline --react-max-tokens 1536 \

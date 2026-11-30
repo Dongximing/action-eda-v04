@@ -316,6 +316,43 @@ def load_checklist(path=None) -> dict:
     return {v: [s["question"] for s in ss if s.get("kept")] for v, ss in per.items()}
 
 
+# Each checklist question is answered from the notebook with three options. Only "no" stops a command: a question the
+# notebook cannot settle ("not shown", e.g. whether a place is open when nothing was read about it) lets it run, as
+# the dependency graph runs a command whose need has no evidence either way and stops only one that is refuted.
+# (The first pilot asked yes/no: "not known" came back as "no" and 629 of 710 blocks were open/closed questions.)
+ANSWER_OPTS = {"yes": "the notebook shows it is true",
+               "no": "the notebook shows it is false",
+               "not shown": "the notebook does not say either way"}
+
+
+def checklist_questions(qs: list) -> dict:
+    return {f"q{k}": {"type": "choice", "instructions": q, "criteria": dict(ANSWER_OPTS)} for k, q in enumerate(qs)}
+
+
+def notebook_for(named: list, at, held, closed: dict, where: dict) -> dict:
+    """What Jev sees before answering the checklist: where the agent is, what it carries, and for each thing named in
+    the command what the notebook says about it (open/closed as read, carried, where last seen). Stated per thing
+    because a 4B model checks a name against a list poorly: with lists of closed/open places it called an unread shelf
+    "not open" and a listed closed drawer "open"; stated per thing, 12 of 12 test answers were right.
+    closed: place -> (is closed, step or None); where: object -> (place, step) or place."""
+    facts = {}
+    for e in named:
+        f = []
+        if e == held:
+            f.append("carried by the agent")
+        if e in closed:
+            c, s = closed[e] if isinstance(closed[e], tuple) else (closed[e], None)
+            f.append(f"read as {'closed' if c else 'open'}" + (f" (step {s})" if s else ""))
+        if e in where and e != held:
+            w = where[e]
+            place, s = w if isinstance(w, tuple) else (w, None)
+            f.append(f"last seen in/on {place}" + (f" (step {s})" if s else ""))
+        facts[e] = "; ".join(f) or "nothing read about it yet"
+    return {"agent is at": at or "the starting position (has not arrived anywhere)",
+            "agent carries": held or "nothing",
+            "what the notebook says about each thing named in the command": facts or "the command names nothing"}
+
+
 class ChecklistGraph(StateReadGraph):
     def __init__(self, task: str, opening: str, ask, guide: str, checklist: dict | None = None):
         super().__init__(task, opening, ask, guide)
@@ -327,12 +364,8 @@ class ChecklistGraph(StateReadGraph):
         return []                                # no hand-written needs
 
     def notebook(self, command: str) -> dict:
-        named = re.findall(rf"\b({ENT})\b", norm(command))
-        return {"agent is at": self.loc or "the starting position (has not arrived anywhere)",
-                "agent carries": self.held or "nothing",
-                "places read as closed": sorted(p for p, (c, _) in self.closed.items() if c) or "none",
-                "where the objects named in the command were last seen":
-                    {e: self.where[e][0] for e in named if e in self.where} or "not seen yet"}
+        named = list(dict.fromkeys(re.findall(rf"\b({ENT})\b", norm(command))))
+        return notebook_for(named, self.loc, self.held, self.closed, {e: w for e, w in self.where.items()})
 
     def before(self, step: int, command: str):
         c = norm(command)
@@ -341,10 +374,12 @@ class ChecklistGraph(StateReadGraph):
         if not qs:
             return None
         r = self.ask({"task": self.task_text, "command": c, "notebook": self.notebook(command)},
-                     {f"q{k}": {"type": "noul", "instructions": q} for k, q in enumerate(qs)}, "checklist")
+                     checklist_questions(qs), "checklist")
         a = (r or {}).get("answers", {})
-        no = [q for k, q in enumerate(qs) if not _yes(a.get(f"q{k}")) and a.get(f"q{k}") is not None]
-        self.events.append({"step": step, "type": "checklist", "command": c, "no": no})
+        labels = [_choice(a.get(f"q{k}"), list(ANSWER_OPTS)) for k in range(len(qs))]
+        no = [q for q, l in zip(qs, labels) if l == "no"]           # only a "no" the notebook shows stops it
+        self.events.append({"step": step, "type": "checklist", "command": c, "no": no,
+                            "answers": dict(zip(qs, labels))})
         if not no:
             return None
         return "look", f"Not run: before this command, the check \"{no[0]}\" was answered no."

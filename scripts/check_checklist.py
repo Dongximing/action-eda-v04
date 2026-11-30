@@ -63,11 +63,11 @@ def candidates() -> dict:
 
 
 def notebook(x: dict) -> dict:
+    """The same notebook as the test arm (dep_graph_jev.notebook_for), from a training record's reading."""
+    from dep_graph_jev import notebook_for
     b = x["before"]
-    return {"agent is at": b["at"] or "the starting position (has not arrived anywhere)",
-            "agent carries": b["holding"] or "nothing",
-            "places read as closed": b["closed"] or "none",
-            "where the objects named in the command were last seen": x.get("seen") or "not seen yet"}
+    closed = {p: (True, None) for p in b["closed"]} | {p: (False, None) for p in b.get("open") or []}
+    return notebook_for(list(dict.fromkeys(x.get("args") or [])), b["at"], b["holding"], closed, x.get("seen") or {})
 
 
 def ask():
@@ -105,16 +105,13 @@ def ask():
     def job(x):
         qs = cands[verb(x["command"])]
         state = {"task": x["task"], "command": x["command"], "notebook": notebook(x)}
-        r = client().ask(state, {f"q{k}": {"type": "noul", "instructions": q} for k, q in enumerate(qs)})
+        from dep_graph_jev import ANSWER_OPTS, _choice, checklist_questions   # the same questions as the test arm
+        r = client().ask(state, checklist_questions(qs))
         a = (r or {}).get("answers", {})
-        yes = {}
-        for k, q in enumerate(qs):
-            v = a.get(f"q{k}", {})
-            p = v.get("noul") if isinstance(v, dict) else None
-            p = p.get("yes", p.get("probability")) if isinstance(p, dict) else p
-            yes[q] = float(p) if isinstance(p, (int, float)) else None
+        label = {q: _choice(a.get(f"q{k}"), list(ANSWER_OPTS)) for k, q in enumerate(qs)}
         with write, open(ANSWERS, "a") as fh:
-            fh.write(json.dumps({"traj": x["traj"], "step": x["step"], "verb": verb(x["command"]), "yes": yes}) + "\n")
+            fh.write(json.dumps({"traj": x["traj"], "step": x["step"], "verb": verb(x["command"]),
+                                 "answer": label}) + "\n")
             count[0] += 1
             if count[0] % 25 == 0:
                 print(f"  {count[0]}/{len(todo)} in {time.time() - t0:.0f}s", flush=True)
@@ -140,13 +137,13 @@ def score():
         if not x:
             continue
         good = x["worked"] and won[x["traj"]]
-        for q, p in a["yes"].items():
-            if p is None:
+        for q, lab in a["answer"].items():
+            if lab is None:
                 continue
             s = stats[(a["verb"], q)]
             s["asked"] += 1
             s["ok_in_won"] += good
-            if p < 0.5:
+            if lab == "no":                     # only "no" stops a command; "not shown" lets it run
                 s["no"] += 1
                 if good:
                     s["fa"] += 1

@@ -1,0 +1,175 @@
+{
+  "id": "u007",
+  "family": "look_at_obj_in_light",
+  "game": "look_at_obj_in_light-Bowl-None-DeskLamp-308/trial_T20190907_133919_856963/game.tw-pddl",
+  "task": "look at bowl under the desklamp.",
+  "arm": "react_dep_checklist_t1536",
+  "won": true,
+  "steps": 7,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 2, a desk 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, a safe 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1."
+    },
+    {
+      "id": "r1",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a desklamp 1, a keychain 3, a mug 2, a pen 2, a pen 1, and a pencil 2."
+    },
+    {
+      "id": "r2",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a alarmclock 1, a bowl 1, and a cd 3."
+    },
+    {
+      "id": "r3",
+      "action": "take bowl 1 from desk 2",
+      "observation": "You pick up the bowl 1 from the desk 2."
+    },
+    {
+      "id": "r4",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a desklamp 1, a keychain 3, a mug 2, a pen 2, a pen 1, and a pencil 2."
+    },
+    {
+      "id": "r5",
+      "action": "look",
+      "observation": "You are facing the desk 1. Next to it, you see nothing."
+    },
+    {
+      "id": "r6",
+      "action": "look",
+      "observation": "You are facing the desk 1. Next to it, you see nothing."
+    },
+    {
+      "id": "r7",
+      "action": "use desklamp 1",
+      "observation": "You turn on the desklamp 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task \"look at bowl under the desklamp\", I first need to find a bowl and a desklamp. Based on the available locations, bowls and lamps are commonly found on desks, shelves, or sidetables. I will start by checking the desks for these items. I'll begin with desk 1.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: I have found a desklamp 1 on desk 1, but there is no bowl on this desk. The task requires looking at a bowl under the desklamp. Since the bowl is not here, I need to find a bowl in other locations. Common places for bowls include shelves, drawers, or other desks. I will check desk 2 next to see if there is a bowl there.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I have found a bowl 1 on desk 2, but the task requires looking at the bowl under the desklamp. The desklamp 1 is currently on desk 1. To complete the task, I need to move the bowl 1 to desk 1 so it can be under the desklamp 1. First, I will take the bowl 1 from desk 2.\nAction: take bowl 1 from desk 2",
+      "action": "take bowl 1 from desk 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I have successfully picked up the bowl 1. Now I need to place it under the desklamp 1, which is located on desk 1. To do this, I should go to desk 1 first.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I am at desk 1 with the bowl 1 in my hand. The desklamp 1 is also on this desk. To complete the task \"look at bowl under the desklamp\", I need to place the bowl under the desklamp. The action \"put obj in/on recep\" seems appropriate here, where the bowl is the object and the desklamp (or the space under it) is the receptacle. I will try to put the bowl on or under the desklamp.\nAction: put bowl 1 in/on desklamp 1",
+      "action": "move bowl 1 to desklamp 1",
+      "blocked": "Not run: before this command, the check \"Is the receptacle named in the command currently open?\" was answered no.",
+      "ran_instead": "look"
+    },
+    {
+      "step": 5,
+      "output": "Thought: The previous action failed because the desklamp is not an open receptacle like a drawer or shelf. I need to place the bowl on the desk surface itself, which acts as a receptacle, and then position the desklamp over it, or simply place the bowl on the desk and ensure the desklamp is above it. However, the available actions don't include \"move obj\". The most logical step with the given actions is to place the bowl on the desk (receptacle) first. Then, I might need to interact with the desklamp. But looking at the task \"look at bowl under the desklamp\", simply placing the bowl on the desk where the desklamp is present might suffice if the system interprets the desk as the location. Let's try putting the bowl on the desk 1.\nAction: put bowl 1 in/on desk 1",
+      "action": "move bowl 1 to desk 1",
+      "blocked": "Not run: before this command, the check \"Is the receptacle named in the command currently open?\" was answered no.",
+      "ran_instead": "look"
+    },
+    {
+      "step": 6,
+      "output": "Thought: The previous attempts to put the bowl \"in/on\" the desk or desklamp failed because the system requires the receptacle to be \"open\" for the \"put\" action, or perhaps the desk itself isn't treated as an open receptacle in this context. Since I am holding the bowl and need to get it under the desklamp, and the \"put\" action is failing due to the \"open\" status check, I should try to interact with the desklamp directly. The task is to \"look at bowl under the desklamp\". If I can't place the bowl, maybe I need to \"use\" the desklamp to turn it on, which might change the state or allow the bowl to be considered \"under\" it if I place it there after. However, the most direct interpretation of \"look at X under Y\" when X is in hand and Y is on the desk is often achieved by placing X on the desk where Y is. Since \"put\" failed, let's try to \"use\" the desklamp first to see if that enables the placement or completes the visual task by illuminating the area where the bowl will be. Alternatively, maybe the bowl needs to be placed in a specific open receptacle first? But there are no obvious open receptacles nearby. Let's try using the desklamp to see if it changes the environment state or if the task is considered done once the lamp is on and the bowl is nearby (though I'm holding it). Wait, the error message says \"Is the receptacle named in the command currently open?\" was answered no. This implies \"put\" requires an open receptacle. Desks and lamps are not open. Maybe I need to find an open drawer or shelf? But the goal is specific: \"under the desklamp\". Let's try \"use desklamp 1\" to turn it on. Perhaps the task is satisfied by having the bowl in hand and the lamp on, or maybe turning on the lamp allows me to \"look\" at it. Or, perhaps I need to put the bowl in a drawer first? No, that moves it away. Let's try using the desklamp.\nAction: use desklamp 1",
+      "action": "use desklamp 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {},
+    "blocked": {
+      "5": {
+        "told": "Not run: before this command, the check \"Is the receptacle named in the command currently open?\" was answered no.",
+        "ran_instead": "look"
+      },
+      "6": {
+        "told": "Not run: before this command, the check \"Is the receptacle named in the command currently open?\" was answered no.",
+        "ran_instead": "look"
+      }
+    },
+    "events": [
+      {
+        "step": 3,
+        "type": "checklist",
+        "command": "take bowl 1 from desk 2",
+        "no": []
+      },
+      {
+        "step": 5,
+        "type": "checklist",
+        "command": "move bowl 1 to desklamp 1",
+        "no": [
+          "Is the receptacle named in the command currently open?"
+        ]
+      },
+      {
+        "step": 6,
+        "type": "checklist",
+        "command": "move bowl 1 to desk 1",
+        "no": [
+          "Is the receptacle named in the command currently open?",
+          "Is the agent currently at the location of the receptacle named in the command?"
+        ]
+      },
+      {
+        "step": 7,
+        "type": "checklist",
+        "command": "use desklamp 1",
+        "no": []
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": [
+      "assumptions",
+      "completion",
+      "done"
+    ]
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 11,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 7,
+    "jev": {
+      "calls": 11,
+      "cache_hits": 0
+    },
+    "seconds": 174.6
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": [
+      "assumptions",
+      "completion",
+      "done"
+    ]
+  }
+}
