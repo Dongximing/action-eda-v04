@@ -4,6 +4,8 @@ records support. Local only (Jev); no API key.
 
   python3 scripts/check_checklist.py ask      # Jev answers each command's checklist on the read training records
   python3 scripts/check_checklist.py score    # -> data/learned/checklist_checked.json / .md
+  add --qwen to both: qwen3.5-9b answers, on the readings of learn_rules.py read --qwen
+                      (-> checklist_answers_qwen.jsonl, data/learned/checklist_checked_qwen.json / .md)
 
 Inputs: data/learned/checklist_vote.json (step 1: per command, the drafts and their grouped questions) and
 runs/online/analysis/rule_readings.jsonl (learn_rules.py read: each training record with the notebook before it,
@@ -36,6 +38,12 @@ READINGS = ROOT / "runs/online/analysis/rule_readings.jsonl"
 ANSWERS = ROOT / "runs/online/analysis/checklist_answers.jsonl"
 OUT = ROOT / "data/learned/checklist_checked.json"
 MIN_NO, MAX_FA, MIN_CATCH = 3, 0.10, 2
+QWEN = "--qwen" in sys.argv          # qwen3.5-9b reads (learn_rules.py read --qwen) and answers; separate files
+if QWEN:
+    READINGS = READINGS.with_name("rule_readings_qwen.jsonl")
+    ANSWERS = ANSWERS.with_name("checklist_answers_qwen.jsonl")
+    OUT = OUT.with_name("checklist_checked_qwen.json")
+    CAP = 60                         # qwen answers in parallel, so more records per command are checked
 CAP = 30          # records checked per command at most: half that had no effect, the rest that worked (seeded)
 
 
@@ -81,24 +89,38 @@ def ask():
         todo += f + ok[:CAP - len(f)]
     print(f"{len(todo)} records to check ({len(done)} done); questions per command: "
           f"{ {v: len(q) for v, q in cands.items()} }", flush=True)
-    jev = R.JevPlaces("http://127.0.0.1:8000/v1/systemone", "OneJev1.6-4B", timeout=300)
-    t0 = time.time()
-    with open(ANSWERS, "a") as fh:
-        for i, x in enumerate(todo, 1):
-            qs = cands[verb(x["command"])]
-            state = {"task": x["task"], "command": x["command"], "notebook": notebook(x)}
-            r = jev.ask(state, {f"q{k}": {"type": "noul", "instructions": q} for k, q in enumerate(qs)})
-            a = (r or {}).get("answers", {})
-            yes = {}
-            for k, q in enumerate(qs):
-                v = a.get(f"q{k}", {})
-                p = v.get("noul") if isinstance(v, dict) else None
-                p = p.get("yes", p.get("probability")) if isinstance(p, dict) else p
-                yes[q] = float(p) if isinstance(p, (int, float)) else None
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    local, write, t0, count = threading.local(), threading.Lock(), time.time(), [0]
+
+    def client():
+        if not hasattr(local, "c"):
+            if QWEN:
+                from adapters.qwen_systemone import QwenSystemOne
+                local.c = QwenSystemOne()
+            else:
+                local.c = R.JevPlaces("http://127.0.0.1:8000/v1/systemone", "OneJev1.6-4B", timeout=300)
+        return local.c
+
+    def job(x):
+        qs = cands[verb(x["command"])]
+        state = {"task": x["task"], "command": x["command"], "notebook": notebook(x)}
+        r = client().ask(state, {f"q{k}": {"type": "noul", "instructions": q} for k, q in enumerate(qs)})
+        a = (r or {}).get("answers", {})
+        yes = {}
+        for k, q in enumerate(qs):
+            v = a.get(f"q{k}", {})
+            p = v.get("noul") if isinstance(v, dict) else None
+            p = p.get("yes", p.get("probability")) if isinstance(p, dict) else p
+            yes[q] = float(p) if isinstance(p, (int, float)) else None
+        with write, open(ANSWERS, "a") as fh:
             fh.write(json.dumps({"traj": x["traj"], "step": x["step"], "verb": verb(x["command"]), "yes": yes}) + "\n")
-            fh.flush()
-            if i % 25 == 0:
-                print(f"  {i}/{len(todo)} in {time.time() - t0:.0f}s", flush=True)
+            count[0] += 1
+            if count[0] % 25 == 0:
+                print(f"  {count[0]}/{len(todo)} in {time.time() - t0:.0f}s", flush=True)
+
+    with ThreadPoolExecutor(8 if QWEN else 1) as ex:
+        list(ex.map(job, todo))
 
 
 def won_of(traj: str) -> bool:

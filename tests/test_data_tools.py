@@ -1257,3 +1257,32 @@ class TestDepGraphJev(unittest.TestCase):
         self.assertIn('No longer ruled out: "a sinkbasin can clean things"', told)
         self.assertNotIn(("can", "clean", "sinkbasin"), g.ruled_out)
 
+
+
+class TestQwenSystemOne(unittest.TestCase):
+    """The qwen stand-in for Jev renders every question in one prompt and maps its JSON answer to Jev's shapes."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT))
+        sys.path.insert(0, str(ROOT / "scripts"))
+
+    def test_render_and_parse(self):
+        from adapters.qwen_systemone import QwenSystemOne
+        qs = {"failed": {"type": "noul", "instructions": "The command had no effect."},
+              "arrived": {"type": "choice", "instructions": "Where did the agent arrive?",
+                          "criteria": {"sinkbasin 1": "sinkbasin 1", "none": "none of these places"}}}
+        text = QwenSystemOne.render({"record": {"action": "go to sinkbasin 1"}}, qs)
+        self.assertIn('"sinkbasin 1" = sinkbasin 1', text)
+        self.assertIn("failed (yes/no)", text)
+        a = QwenSystemOne.parse('Sure: {"failed": "No", "arrived": "sinkbasin 1"}', qs)
+        self.assertEqual(a, {"failed": {"noul": 0.0}, "arrived": {"choice": "sinkbasin 1"}})
+        self.assertEqual(QwenSystemOne.parse('{"failed": "maybe", "arrived": "kitchen"}', qs), {})
+        import state_ledger as L
+        self.assertFalse(L._yes(a["failed"]))
+        self.assertEqual(L._choice(a["arrived"], ["sinkbasin 1", "none"]), "sinkbasin 1")
+
+    def test_judge_client_picks_the_model(self):
+        import run_online as R
+        from adapters.qwen_systemone import QwenSystemOne
+        job = {"jev_url": "http://127.0.0.1:8000/v1/systemone", "jev_model": "OneJev1.6-4B", "reader": "qwen"}
+        self.assertIsInstance(R.judge_client(job, "reader"), QwenSystemOne)
+        self.assertIsInstance(R.judge_client(job, "checker"), R.JevPlaces)

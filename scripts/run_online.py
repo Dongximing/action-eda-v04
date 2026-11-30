@@ -457,6 +457,16 @@ class JevPlaces:
         raise RuntimeError("unreachable")
 
 
+def judge_client(job: dict, role: str):
+    """The model that answers a controller's questions: Jev (default) or, with --reader qwen / --checker qwen, the
+    agent's own model on OpenRouter (adapters/qwen_systemone.py). role: "reader" (reading replies and the task) or
+    "checker" (answering the learned checklist)."""
+    if job.get(role, "jev") == "qwen":
+        from adapters.qwen_systemone import QwenSystemOne
+        return QwenSystemOne()
+    return JevPlaces(job["jev_url"], job["jev_model"])
+
+
 def jev_arrived(answer: object, places: list[str]) -> str | None:
     """The chosen place (None for "none"); ValueError when the answer has no usable choice."""
     a = answer.get("answers", {}).get("arrived") if isinstance(answer, dict) else None
@@ -1355,15 +1365,16 @@ def play(job: dict) -> dict:
                         dep["graph"] = ClaimGraph(v["task"], v["history"][0]["observation"], ask_claim)
                     elif arm == "react_dep_checklist":
                         from dep_graph_jev import ChecklistGraph
-                        jev_dep = JevPlaces(job["jev_url"], job["jev_model"])
+                        reader, checker = judge_client(job, "reader"), judge_client(job, "checker")
 
                         def ask_cl(state, qs, op):
-                            return book.ask(arm, "jev", f"judge-depchecklist-{op}", [state, qs], jev_dep,
-                                            lambda: jev_dep.ask(state, qs))
+                            c = checker if op == "checklist" else reader
+                            return book.ask(arm, "jev", f"judge-depchecklist-{op}", [state, qs], c,
+                                            lambda: c.ask(state, qs))
                         dep["graph"] = ChecklistGraph(v["task"], v["history"][0]["observation"], ask_cl, REACT_STD_INSTRUCTION)
                     elif arm == "react_dep_state_jev":
                         from dep_graph_jev import StateReadGraph
-                        jev_dep = JevPlaces(job["jev_url"], job["jev_model"])
+                        jev_dep = judge_client(job, "reader")
 
                         def ask_sr(state, qs, op):
                             return book.ask(arm, "jev", f"judge-depstatejev-{op}", [state, qs], jev_dep,
@@ -1732,6 +1743,10 @@ def main():
                     help="d1 = our method; t0 / hint = control arms (see the docstring)")
     ap.add_argument("--jev-url", default=os.getenv("JEV_URL", "http://127.0.0.1:8000/v1/systemone"),
                     help="jevexplore: System One endpoint (scripts/onejev_mac_server.py, flide serve, or TypeSafe)")
+    ap.add_argument("--reader", default="jev", choices=["jev", "qwen"],
+                    help="react_dep_state_jev / react_dep_checklist: who reads the game's replies into the notebook")
+    ap.add_argument("--checker", default="jev", choices=["jev", "qwen"],
+                    help="react_dep_checklist: who answers the learned checklist before a command runs")
     ap.add_argument("--jev-model", default=os.getenv("JEV_MODEL", "OneJev1.6-4B"),
                     help="jevexplore: decision model name (answer cache key; sent as model to a remote endpoint)")
     ap.add_argument("--react-max-tokens", type=int, default=512,
@@ -1764,7 +1779,9 @@ def main():
         if not any(_cl.values()):
             sys.exit("react_dep_checklist: no kept questions in data/learned/checklist_checked.json yet "
                      "(run scripts/check_checklist.py ask, then score)")
-    if a.arm in ("jevexplore", "jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy", "react_dep_jev", "react_dep_claim", "react_dep_state_jev", "react_dep_checklist"):  # fail now, not inside every game, when the decision model is not up
+    if a.arm in ("jevexplore", "jevexplore_name", "jevexplore_hard", "think_jev", "statejev", "think_state", "think_copy", "react_dep_jev", "react_dep_claim", "react_dep_state_jev", "react_dep_checklist") and not (
+            a.arm in ("react_dep_state_jev", "react_dep_checklist") and a.reader == "qwen"
+            and (a.arm == "react_dep_state_jev" or a.checker == "qwen")):  # fail now, not inside every game, when the decision model is not up
         try:
             JevPlaces(a.jev_url, a.jev_model, timeout=120).ask(
                 {"record": {"action": "look", "observation": "Nothing happens."}},
@@ -1808,7 +1825,7 @@ def main():
              "src": str(src), "out": str(out), "runner": str(Path(a.runner).expanduser()), "split": str(Path(a.split_dir).expanduser()),
              "route": route, "adapter": a.adapter, "fewshot": a.fewshot, "record_style": a.record_style,
              "max_revisions": a.max_revisions, "max_steps": a.max_steps, "arm": a.arm, "tag": tag, "mw_k": a.mw_k,
-             "mw_writer": a.mw_writer, "jev_url": a.jev_url, "jev_model": a.jev_model, "no_baseline": a.no_baseline,
+             "mw_writer": a.mw_writer, "jev_url": a.jev_url, "jev_model": a.jev_model, "reader": a.reader, "checker": a.checker, "no_baseline": a.no_baseline,
              "react_max_tokens": a.react_max_tokens, "actor_url": a.actor_url, "actor_model": a.actor_model}
             for g in games]
     results, failed = [], []

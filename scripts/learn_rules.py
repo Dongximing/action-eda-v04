@@ -4,6 +4,7 @@ preconditions). The agent's model proposes the conditions; the logged records ke
 
   python3 scripts/learn_rules.py select    # pick training trajectories (valid_seen only), by the commands they hold
   python3 scripts/learn_rules.py read      # Jev reads them, record by record (resumable; local, no API key)
+  python3 scripts/learn_rules.py read --qwen   # qwen3.5-9b reads them instead (rule_readings_qwen.jsonl; API key)
   python3 scripts/learn_rules.py propose   # qwen3.5-9b proposes each form's conditions (needs OPENROUTER_API_KEY)
   python3 scripts/learn_rules.py verify    # keep the proposals the records do not contradict -> data/learned/rules_llm.json
 
@@ -95,31 +96,61 @@ def select():
 
 
 # ------------------------------------------------------------------------------------------------ read
+QWEN = "--qwen" in sys.argv          # the agent's own model reads instead of Jev (separate files, parallel)
+if QWEN:
+    READINGS = READINGS.with_name("rule_readings_qwen.jsonl")
+
+
+def _read_one(s, ask, R, StateReadGraph, form):
+    j = load(ROOT / s["file"])
+    H = j["history"]
+    g = StateReadGraph(j["task"], H[0]["observation"], lambda st, q, op: ask(st, q), R.REACT_STD_INSTRUCTION)
+    rows = []
+    for t in range(1, min(len(H), s["records"] + 1)):
+        cmd, obs = H[t].get("action") or "", H[t].get("observation") or ""
+        before = {"at": g.loc, "holding": g.held, "closed": sorted(p for p, (c, _) in g.closed.items() if c)}
+        f, args = form(cmd, g.places)
+        seen = {e: g.where[e][0] for e in args if e in g.where}     # where each named object was last seen
+        g.update(t, cmd, obs)
+        rows.append({"traj": s["file"], "task": j["task"], "step": t, "command": cmd, "form": f, "args": args,
+                     "before": before, "seen": seen, "reply": obs, "worked": not g.failed_at.get(t, False)})
+    return rows
+
+
 def read(url="http://127.0.0.1:8000/v1/systemone"):
+    """Jev (default) or, with --qwen, qwen3.5-9b reads the selected trajectories; one trajectory at a time is
+    appended, so an interrupted run resumes. Jev serves one request at a time; qwen trajectories run 8 in parallel."""
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
     import run_online as R
     from dep_graph_jev import StateReadGraph, form
     sel = json.loads(SELECTION.read_text())["trajectories"]
     done = {json.loads(l)["traj"] for l in open(READINGS)} if READINGS.exists() else set()
     todo = [s for s in sel if s["file"] not in done]
-    print(f"{len(todo)} trajectories to read ({len(done)} already read)", flush=True)
-    jev = R.JevPlaces(url, "OneJev1.6-4B", timeout=300)
-    for s in todo:
-        t0, j = time.time(), load(ROOT / s["file"])
-        H = j["history"]
-        g = StateReadGraph(j["task"], H[0]["observation"], lambda st, q, op: jev.ask(st, q), R.REACT_STD_INSTRUCTION)
-        rows = []
-        for t in range(1, min(len(H), s["records"] + 1)):
-            cmd, obs = H[t].get("action") or "", H[t].get("observation") or ""
-            before = {"at": g.loc, "holding": g.held, "closed": sorted(p for p, (c, _) in g.closed.items() if c)}
-            f, args = form(cmd, g.places)
-            seen = {e: g.where[e][0] for e in args if e in g.where}     # where each named object was last seen
-            g.update(t, cmd, obs)
-            rows.append({"traj": s["file"], "task": j["task"], "step": t, "command": cmd, "form": f, "args": args,
-                         "before": before, "seen": seen, "reply": obs, "worked": not g.failed_at.get(t, False)})
-        with open(READINGS, "a") as fh:          # one trajectory at a time, so an interrupted run resumes
+    print(f"{len(todo)} trajectories to read ({len(done)} already read) by {'qwen' if QWEN else 'Jev'}", flush=True)
+    lock = threading.local()
+
+    def client():
+        if not hasattr(lock, "c"):
+            if QWEN:
+                from adapters.qwen_systemone import QwenSystemOne
+                lock.c = QwenSystemOne()
+            else:
+                lock.c = R.JevPlaces(url, "OneJev1.6-4B", timeout=300)
+        return lock.c
+
+    write = threading.Lock()
+
+    def job(s):
+        t0 = time.time()
+        rows = _read_one(s, lambda st, q: client().ask(st, q), R, StateReadGraph, form)
+        with write, open(READINGS, "a") as fh:
             for x in rows:
                 fh.write(json.dumps(x) + "\n")
         print(f"{s['file']}: {len(rows)} records in {time.time() - t0:.0f}s", flush=True)
+
+    with ThreadPoolExecutor(8 if QWEN else 1) as ex:
+        list(ex.map(job, todo))
 
 
 # ------------------------------------------------------------------------------------------------ propose / verify
