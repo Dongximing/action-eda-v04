@@ -17,12 +17,14 @@
 | **`react_dep_state_jev`** | **Jev** | 手写 | **28** | `runs/online/fresh_react_dep_state_jev` |
 | `react_dep_generic`（不用游戏规则） | 通用信号 | 无 | 18 | `runs/online/fresh_react_dep_generic` |
 | `react_dep_checklist`（先导 1，人挑的清单，是/否回答） | Jev | Jev 按清单回答 | **1** | `runs/online/pilot_react_dep_checklist_handpicked` |
-| `react_dep_checklist`（先导 2，同一清单，三选一 + 逐项小本子） | Jev | Jev 按清单回答 | 9 局待跑 | `runs/online/pilot2_react_dep_checklist_handpicked_9` |
+| `react_dep_checklist`（先导 2，同一清单，三选一 + 逐项小本子） | Jev | Jev 按清单回答 | **6 / 9**（9 局小集合） | `runs/online/pilot2_react_dep_checklist_handpicked_9` |
 | `react_dep_checklist`（方案 2） | qwen | qwen 按学出的清单回答 | 未跑 | `runs/online/fresh_react_dep_checklist_qwen` |
 
 结论到目前为止：把读回复从正则换成 Jev，状态提醒的效果基本保住（28 vs 30，4 局不同，3:1）。Jev 版多输的 u102 是 Jev 没看出 "hot cup" 要加热。
 
 **先导 1 为什么只赢 1 局：** 710 次拦截里 629 次来自"开着吗 / 关着吗"三道题。小本子只列了"关着的地方"，Jev 把"看不出来"答成"否"，连放到敞开的架子上、打开关着的柜子都被拦。已改两处：① 每题三选一（是 / 否 / 小本子看不出来），**只有"否"才拦**（和依赖图"被否定才拦、没证据不拦"一致）；② 小本子改成**逐项写出命令里提到的每样东西的状态**（"cabinet 1: nothing read about it yet"、"drawer 2: read as closed (step 9)"），列成总表时 4B 的 Jev 查不准，逐项写出后 12 个测试回答全对。
+
+**先导 2（9 局：u013 u047 u072 u083 u095 u097 u101 u102 u115）：6/9。** 同一批 9 局上：ReAct 重跑 5 和 3、安慰剂 4、Jev 读回复的状态组 6、完整版 9。拦截从 66% 的检查降到 26%（138 次检查拦 36 次）；用手写规则核对，36 次里 23 次拦的是确实会失败的命令，13 次拦错（先导 1 是 710 次里 501 次拦错）。还错的主要是 cool / put 时"你在那里吗"（人在冰箱 / 微波炉前却答否，u083、u115 因此卡住）和开关题。输的 3 局：u047（拿 handtowel 当 cloth，清单里没有"是不是任务要的东西"）、u083（拿 cup 当 mug，又被误拦）、u115（在微波炉前被反复误拦）。
 
 ### 检查清单路线：做法
 

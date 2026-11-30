@@ -1,0 +1,385 @@
+{
+  "id": "u013",
+  "family": "look_at_obj_in_light",
+  "game": "look_at_obj_in_light-Mug-None-DeskLamp-308/trial_T20190908_161733_213242/game.tw-pddl",
+  "task": "look at mug under the desklamp.",
+  "arm": "react_dep_checklist_t1536",
+  "won": true,
+  "steps": 20,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 2, a desk 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, a safe 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1."
+    },
+    {
+      "id": "r1",
+      "action": "go to drawer 1",
+      "observation": "You arrive at drawer 1. The drawer 1 is closed."
+    },
+    {
+      "id": "r2",
+      "action": "open drawer 1",
+      "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a creditcard 2."
+    },
+    {
+      "id": "r3",
+      "action": "go to drawer 2",
+      "observation": "You arrive at drawer 2. On the drawer 2, you see a cd 1."
+    },
+    {
+      "id": "r4",
+      "action": "look",
+      "observation": "You are facing the drawer 3, and drawer 2. Next to it, you see nothing."
+    },
+    {
+      "id": "r5",
+      "action": "go to drawer 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r6",
+      "action": "look",
+      "observation": "You are facing the drawer 3, and drawer 2. Next to it, you see nothing."
+    },
+    {
+      "id": "r7",
+      "action": "go to drawer 4",
+      "observation": "You arrive at drawer 4. The drawer 4 is closed."
+    },
+    {
+      "id": "r8",
+      "action": "open drawer 4",
+      "observation": "You open the drawer 4. The drawer 4 is open. In it, you see nothing."
+    },
+    {
+      "id": "r9",
+      "action": "go to drawer 5",
+      "observation": "You arrive at drawer 5. On the drawer 5, you see a cd 3, and a cellphone 3."
+    },
+    {
+      "id": "r10",
+      "action": "look",
+      "observation": "You are facing the drawer 5. Next to it, you see nothing."
+    },
+    {
+      "id": "r11",
+      "action": "go to drawer 6",
+      "observation": "You arrive at drawer 6. The drawer 6 is closed."
+    },
+    {
+      "id": "r12",
+      "action": "open drawer 6",
+      "observation": "You open the drawer 6. The drawer 6 is open. In it, you see a creditcard 3, and a pencil 3."
+    },
+    {
+      "id": "r13",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a creditcard 1, a desklamp 1, a laptop 1, a pencil 2, and a pencil 1."
+    },
+    {
+      "id": "r14",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a alarmclock 1, a book 2, a bowl 1, a cd 2, and a mug 3."
+    },
+    {
+      "id": "r15",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a creditcard 1, a desklamp 1, a laptop 1, a pencil 2, and a pencil 1."
+    },
+    {
+      "id": "r16",
+      "action": "look",
+      "observation": "You are facing the desk 1. Next to it, you see nothing."
+    },
+    {
+      "id": "r17",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a alarmclock 1, a book 2, a bowl 1, a cd 2, and a mug 3."
+    },
+    {
+      "id": "r18",
+      "action": "take mug 3 from desk 2",
+      "observation": "You pick up the mug 3 from the desk 2."
+    },
+    {
+      "id": "r19",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a creditcard 1, a desklamp 1, a laptop 1, a pencil 2, and a pencil 1."
+    },
+    {
+      "id": "r20",
+      "action": "use desklamp 1",
+      "observation": "You turn on the desklamp 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task, I need to find a mug and a desklamp. A mug is likely to be in drawers, desks, shelves, or on the bed. A desklamp is likely to be on a desk or a sidetable. I will start by searching for the mug. I'll check the drawers first, starting with drawer 1.\nAction: go to drawer 1",
+      "action": "go to drawer 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: Drawer 1 is closed, so I need to open it to see if there is a mug inside.\nAction: open drawer 1",
+      "action": "open drawer 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: Drawer 1 contains a creditcard, not a mug. I need to continue searching for the mug in other locations. I will check drawer 2 next.\nAction: go to drawer 2",
+      "action": "go to drawer 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: Drawer 2 is closed and contains a cd on top, but no mug inside. I need to open it to check the contents.\nAction: open drawer 2",
+      "action": "open drawer 2",
+      "blocked": "Not run: before this command, the check \"Is the place named in the command currently closed?\" was answered no.",
+      "ran_instead": "look"
+    },
+    {
+      "step": 4,
+      "output": "Thought: The system indicates that drawer 2 is not closed (it is already open), so I cannot perform the \"open drawer 2\" action again. Since I didn't find a mug in drawer 1 or on top of drawer 2, I need to continue searching in other locations. I will check drawer 3 next.\nAction: go to drawer 3",
+      "action": "go to drawer 3"
+    },
+    {
+      "step": 5,
+      "output": "Thought: \"Nothing happens\" usually means the action was invalid or the location was already visited/checked without finding the target. Since I just went to drawer 3 and found nothing, I should try to open it to see if there's a mug inside.\nAction: open drawer 3",
+      "action": "open drawer 3",
+      "blocked": "Not run: before this command, the check \"Is the place named in the command currently closed?\" was answered no.",
+      "ran_instead": "look"
+    },
+    {
+      "step": 6,
+      "output": "Thought: The system indicates that drawer 3 is already open, so I cannot open it again. Since I haven't found a mug in drawer 1 or drawer 2, and drawer 3 is open but empty (implied by the lack of \"In it, you see...\" message similar to previous successful opens, or simply that I need to check its contents), I should proceed to check the next drawer. I will go to drawer 4.\nAction: go to drawer 4",
+      "action": "go to drawer 4"
+    },
+    {
+      "step": 7,
+      "output": "Thought: Drawer 4 is closed. I need to open it to check if there is a mug inside.\nAction: open drawer 4",
+      "action": "open drawer 4"
+    },
+    {
+      "step": 8,
+      "output": "Thought: Drawer 4 is empty. I need to continue searching for the mug. I will check drawer 5 next.\nAction: go to drawer 5",
+      "action": "go to drawer 5"
+    },
+    {
+      "step": 9,
+      "output": "Thought: Drawer 5 is closed and has items on top, but no mug inside. I need to open it to check the contents.\nAction: open drawer 5",
+      "action": "open drawer 5",
+      "blocked": "Not run: before this command, the check \"Is the place named in the command currently closed?\" was answered no.",
+      "ran_instead": "look"
+    },
+    {
+      "step": 10,
+      "output": "Thought: The system indicates that drawer 5 is already open, so I cannot open it again. Since I haven't found a mug in drawers 1, 2, 3, or 4, and drawer 5 is open but empty (implied by the lack of items listed inside), I should proceed to check the next drawer. I will go to drawer 6.\nAction: go to drawer 6",
+      "action": "go to drawer 6"
+    },
+    {
+      "step": 11,
+      "output": "Thought: Drawer 6 is closed. I need to open it to check if there is a mug inside.\nAction: open drawer 6",
+      "action": "open drawer 6"
+    },
+    {
+      "step": 12,
+      "output": "Thought: I have checked all the drawers (1-6) and found no mug. The mug is likely on a desk, shelf, or bed. I will check the desks next, starting with desk 1.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 13,
+      "output": "Thought: I found a desklamp 1 on desk 1, but no mug. I need to continue searching for the mug. I will check desk 2 next.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 14,
+      "output": "Thought: I found a mug 3 on desk 2. Now I need to find a desklamp to look at the mug under it. I already saw a desklamp 1 on desk 1. I will go to desk 1 to use the desklamp.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 15,
+      "output": "Thought: I have found the mug 3 on desk 2 and the desklamp 1 on desk 1. The task is to \"look at mug under the desklamp\". This implies I need to use the desklamp while looking at the mug. Since I am currently at desk 1 with the desklamp, I should first move to the location of the mug (desk 2) to look at it, and then use the desklamp. However, the action \"use obj\" usually activates the object. Let's re-evaluate. The goal is to look at the mug *under* the desklamp. This might mean positioning the desklamp over the mug or simply using the desklamp while the mug is the focus. Given the available actions, \"use desklamp 1\" turns it on. If I am at desk 1, I can use the desklamp. But the mug is at desk 2. Perhaps I need to go to desk 2, look at the mug, and then use the desklamp? Or maybe the \"look at\" part is implicit in the observation, and \"use desklamp\" is the key action to illuminate it. Let's try to go to the mug first to establish the context, then use the desklamp. Wait, the desklamp is on desk 1. If I go to desk 2, I am away from the desklamp. The instruction \"look at mug under the desklamp\" suggests the desklamp should be illuminating the mug. If the desklamp is fixed on desk 1, maybe I need to bring the mug to desk 1? Or maybe I just need to use the desklamp while observing the mug from a distance? Let's try a simpler approach: Go to the mug (desk 2), observe it, then use the desklamp (which is on desk 1). But I can't \"use\" an object I'm not holding or near? The action list doesn't specify range. Let's assume \"use desklamp 1\" will turn it on regardless of position, or I need to be near it. Let's try to go to desk 2 first to \"look at\" the mug, then use the desklamp.\nActually, looking at the example: \"look at bowl under the desklamp\". The agent found the bowl, then found the desklamp, then used the desklamp. The agent was at the desklamp's location when using it. So I should probably go to the desklamp (desk 1), but the mug is at desk 2. This is tricky. Maybe I need to take the mug to desk 1? \"take mug 3 from desk 2\". Then I am at desk 1 with the mug, and I can use the desklamp. That seems like a logical sequence to achieve \"look at mug under the desklamp\" (i.e., have the mug under the light).\nPlan:\n1. Take mug 3 from desk 2.\n2. Go to desk 1 (where the desklamp is).\n3. Use desklamp 1.\n\nLet's start with taking the mug.\nAction: take mug 3 from desk 2",
+      "action": "take mug 3 from desk 2",
+      "blocked": "Not run: before this command, the check \"Is the agent at the specified location?\" was answered no.",
+      "ran_instead": "look"
+    },
+    {
+      "step": 16,
+      "output": "Thought: The system indicates that I am not at desk 2, so I cannot take the mug from there directly. I need to go to desk 2 first to be in the correct location to take the mug.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 17,
+      "output": "Thought: I am now at desk 2 where the mug 3 is located. I need to take the mug so I can bring it to the desklamp (which is on desk 1) to look at it under the light.\nAction: take mug 3 from desk 2",
+      "action": "take mug 3 from desk 2"
+    },
+    {
+      "step": 18,
+      "output": "Thought: I have successfully picked up the mug 3. Now I need to bring it to the desklamp to look at it under the light. The desklamp 1 is located on desk 1. I will go to desk 1.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 19,
+      "output": "Thought: I am now at desk 1 with the mug 3 in hand. The desklamp 1 is also on this desk. To complete the task \"look at mug under the desklamp\", I need to turn on the desklamp so the mug is illuminated.\nAction: use desklamp 1",
+      "action": "use desklamp 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {},
+    "blocked": {
+      "4": {
+        "told": "Not run: before this command, the check \"Is the place named in the command currently closed?\" was answered no.",
+        "ran_instead": "look"
+      },
+      "6": {
+        "told": "Not run: before this command, the check \"Is the place named in the command currently closed?\" was answered no.",
+        "ran_instead": "look"
+      },
+      "10": {
+        "told": "Not run: before this command, the check \"Is the place named in the command currently closed?\" was answered no.",
+        "ran_instead": "look"
+      },
+      "16": {
+        "told": "Not run: before this command, the check \"Is the agent at the specified location?\" was answered no.",
+        "ran_instead": "look"
+      }
+    },
+    "events": [
+      {
+        "step": 2,
+        "type": "checklist",
+        "command": "open drawer 1",
+        "no": [],
+        "answers": {
+          "Is the place named in the command currently closed?": "yes",
+          "Has the agent successfully arrived at the location of the place named in the command?": "yes"
+        }
+      },
+      {
+        "step": 4,
+        "type": "checklist",
+        "command": "open drawer 2",
+        "no": [
+          "Is the place named in the command currently closed?"
+        ],
+        "answers": {
+          "Is the place named in the command currently closed?": "no",
+          "Has the agent successfully arrived at the location of the place named in the command?": "yes"
+        }
+      },
+      {
+        "step": 6,
+        "type": "checklist",
+        "command": "open drawer 3",
+        "no": [
+          "Is the place named in the command currently closed?"
+        ],
+        "answers": {
+          "Is the place named in the command currently closed?": "no",
+          "Has the agent successfully arrived at the location of the place named in the command?": "yes"
+        }
+      },
+      {
+        "step": 8,
+        "type": "checklist",
+        "command": "open drawer 4",
+        "no": [],
+        "answers": {
+          "Is the place named in the command currently closed?": "yes",
+          "Has the agent successfully arrived at the location of the place named in the command?": "yes"
+        }
+      },
+      {
+        "step": 10,
+        "type": "checklist",
+        "command": "open drawer 5",
+        "no": [
+          "Is the place named in the command currently closed?"
+        ],
+        "answers": {
+          "Is the place named in the command currently closed?": "no",
+          "Has the agent successfully arrived at the location of the place named in the command?": "yes"
+        }
+      },
+      {
+        "step": 12,
+        "type": "checklist",
+        "command": "open drawer 6",
+        "no": [],
+        "answers": {
+          "Is the place named in the command currently closed?": "yes",
+          "Has the agent successfully arrived at the location of the place named in the command?": "yes"
+        }
+      },
+      {
+        "step": 16,
+        "type": "checklist",
+        "command": "take mug 3 from desk 2",
+        "no": [
+          "Is the agent at the specified location?"
+        ],
+        "answers": {
+          "Is the specified object located at the specified place?": "yes",
+          "Is the agent at the specified location?": "no"
+        }
+      },
+      {
+        "step": 18,
+        "type": "checklist",
+        "command": "take mug 3 from desk 2",
+        "no": [],
+        "answers": {
+          "Is the specified object located at the specified place?": "yes",
+          "Is the agent at the specified location?": "yes"
+        }
+      },
+      {
+        "step": 20,
+        "type": "checklist",
+        "command": "use desklamp 1",
+        "no": [],
+        "answers": {
+          "Does the agent currently carry the specific object required by the task?": "yes"
+        }
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": [
+      "assumptions",
+      "completion",
+      "done"
+    ]
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 29,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 20,
+    "jev": {
+      "calls": 29,
+      "cache_hits": 0
+    },
+    "seconds": 546.3
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": [
+      "assumptions",
+      "completion",
+      "done"
+    ]
+  }
+}
