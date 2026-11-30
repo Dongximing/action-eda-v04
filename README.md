@@ -4,6 +4,93 @@
 
 这一版做的是**离线对比**：给定同一组 (claim, 历史前缀) 样本，各方法用同一个决策模型给出判断，再按分层统计和配对 bootstrap 比较。在线接入主 Agent（§6.3）还没写。
 
+## 最新进展（2026-11-29）：去掉手写规则——Jev 读回复 + 学出来的检查清单
+
+下面的"依赖图回溯"效果好（35 局赢 33 局），但很多部分是按 ALFWorld 手写的：读回复的正则、每个命令的前提、物体名比较。这一节是把这些换成**模型做**的进展。所有实验都只在 **ReAct 输掉的 35 局 valid_unseen** 上跑（编号见 `scripts/run_arm35.sh`），每组一次全新运行，agent 都是 qwen3.5-9b 标准 ReAct。
+
+### 目前的结果（每组一次运行，1–3 局的差别在噪声范围内）
+
+| 组（`--arm`） | 读回复 | 每个命令的前提 | 赢 / 35 | 结果文件夹 |
+|---|---|---|---|---|
+| `react_dep_graph`（完整版） | 正则 | 手写 + 名字比较 + 回溯 | 33 | `runs/online/fresh_react_dep_graph` |
+| `react_dep_state`（只有状态提醒） | 正则 | 手写 | 30 | `runs/online/fresh_react_dep_state` |
+| **`react_dep_state_jev`** | **Jev** | 手写 | **28** | `runs/online/fresh_react_dep_state_jev` |
+| `react_dep_generic`（不用游戏规则） | 通用信号 | 无 | 18 | `runs/online/fresh_react_dep_generic` |
+| `react_dep_checklist`（先导，人挑的清单） | Jev | Jev 按清单回答 | 跑着 | `runs/online/pilot_react_dep_checklist_handpicked`（未提交） |
+| `react_dep_checklist`（方案 2） | qwen | qwen 按学出的清单回答 | 未跑 | `runs/online/fresh_react_dep_checklist_qwen` |
+
+结论到目前为止：把读回复从正则换成 Jev，状态提醒的效果基本保住（28 vs 30，4 局不同，3:1）。Jev 版多输的 u102 是 Jev 没看出 "hot cup" 要加热。
+
+### 检查清单路线：做法
+
+目标：每个命令的前提不再手写，改为一份**从训练局（valid_seen，不碰测试局）的错误里学出来的是非题清单**；测试时每一步执行命令前让一个小模型对着"小本子"（在哪、拿着什么、哪些地方关着、东西上次在哪看到）逐条回答，有一条答"否"就不执行，告诉 agent 是哪条。
+
+1. **出题**（`scripts/make_checklist.py`，qwen3.5-9b）：从训练局日志里抽 40 条失败命令（每条配一个同类命令成功的例子）和 10 对"同一局赢的 vs 输的"，让模型分析错在哪、写成通用的是非题；再按命令分别合并（每种命令 5 份草稿，每题只问一个条件，归并后投票）。→ `data/learned/checklist_v2.json`（分析）、`data/learned/checklist_vote.json`（82 道候选题）。
+2. **检验**（`scripts/learn_rules.py read` + `scripts/check_checklist.py`）：让答题模型把训练局读成小本子，再对每条训练命令回答它那类命令的候选题。按游戏自己给的两个信号打分：**误拦**＝命令成功且那局赢了却答"否"；**拦对**＝命令失败（Nothing happens），或命令成功但那局输了（拿错东西这类错误 Nothing happens 不报）。误拦 ≤10%、至少 3 次"否"、至少 2 次拦对的题留下。→ `data/learned/checklist_checked*.json / .md`。
+3. **测试**（`--arm react_dep_checklist`，`scripts/dep_graph_jev.py` 里的 `ChecklistGraph`）：完全不用手写前提，只有小本子 + 清单 + 拦截。
+
+**已知的问题：** 9B 模型分析失败原因只对了约 4 成（最常见：真实原因是"人不在那里"，它说成"柜子没开"；还会编出"水槽要有水"）；赢局 vs 输局的对比好得多（约 8/10，能找出拿错东西、没加热就放）。投票只能保证稳定，不能保证对（"水槽要有水"拿了 5/5 票），所以第 2 步必须用数据检验。先导组的 14 道题是从 82 道候选题里**人工挑的**（`data/learned/checklist_handpicked.json`，文件里写明了），不能当作"学出来的"结果。
+
+### 准备
+
+- Python：跑游戏要用装了 textworld/alfworld 的环境，脚本默认 `~/state-audit-pilot/.venv/bin/python`，别的路径用 `ALFWORLD_PYTHON=...` 指定。出题、检验只用普通 `python3`。
+- OpenRouter key（agent 和 qwen 都走它）：`export OPENROUTER_API_KEY=...`，或者把 key 放进仓库根目录的 `.openrouter_key`（已在 `.gitignore`，不会被提交），这样在任何终端都能跑：`pbpaste > .openrouter_key`。
+- Jev（OneJev1.6-4B）：本地服务 `http://127.0.0.1:8000/v1/systemone`（`scripts/onejev_mac_server.py`）。它一次只处理一个请求，并行局数加了也不会更快；每一步读回复一次、答清单一次，35 局要 3–4 小时。方案 2 不用 Jev。
+
+### 怎么跑
+
+**方案 2：全部用 qwen（不用 Jev，最快）**——一条命令做完出题后的检验和测试：
+
+```bash
+scripts/run_qwen_plan2.sh
+```
+
+依次：① qwen 读训练局 → `runs/online/analysis/rule_readings_qwen.jsonl`；② qwen 回答 82 道候选题并打分 → `data/learned/checklist_checked_qwen.md`（先看这个：留下了哪些题）；③ 用留下的题跑 35 局 → `runs/online/fresh_react_dep_checklist_qwen/`（8 局并行）。中断后再跑会接着跑；清单一题都没留下时第 ③ 步会直接报错。只想重跑第 ③ 步：`STEP=3 scripts/run_qwen_plan2.sh`。每步多调用两次 qwen，API 费用约为只跑 agent 的 3 倍。
+
+**用 Jev 检验清单、再测试（正式版）：**
+
+```bash
+python3 scripts/learn_rules.py read                  # Jev 读训练局（约 1 小时，可续跑）
+python3 scripts/check_checklist.py ask               # Jev 回答候选题
+python3 scripts/check_checklist.py score             # -> data/learned/checklist_checked.md
+scripts/run_arm35.sh react_dep_checklist             # 35 局，结果在 runs/online/fresh_react_dep_checklist/
+```
+
+**其他组合**（`scripts/run_arm35.sh <组名> [run_online.py 的参数]`，`OUT=` 改结果文件夹，`WORKERS=` 改并行局数，`CHECKLIST_FILE=` 换清单文件）：
+
+```bash
+scripts/run_arm35.sh react_dep_state_jev                                   # 只有状态提醒，Jev 读（28/35 那组）
+scripts/run_arm35.sh react_dep_checklist --checker qwen                    # 方案 1：Jev 记小本子，qwen 答清单
+CHECKLIST_FILE=data/learned/checklist_handpicked.json OUT=runs/online/pilot_react_dep_checklist_handpicked \
+  scripts/run_arm35.sh react_dep_checklist                                 # 先导：人挑的 14 道题
+```
+
+**重新出题**（需要 key；会覆盖 `data/learned/checklist_v2.*` / `checklist_vote.*`）：
+
+```bash
+python3 scripts/make_checklist.py                 # 分析训练局的失败和输局，出题
+python3 scripts/make_checklist.py --by-command    # 按命令合并：5 份草稿 + 投票
+python3 scripts/make_checklist.py --regroup       # 只重做归并/投票（草稿不变）
+```
+
+### 相关文件
+
+| 文件 | 内容 |
+|---|---|
+| `scripts/dep_graph_jev.py` | `JevGraph`（Jev 读回复的依赖图）、`StateReadGraph`（`react_dep_state_jev`，含"命令里没提到的东西不算拿起/放下"的保护）、`ChecklistGraph`（`react_dep_checklist`） |
+| `adapters/qwen_systemone.py` | qwen3.5-9b 代替 Jev 回答同样格式的问题（`--reader qwen` / `--checker qwen` / `--qwen`） |
+| `scripts/make_checklist.py` | 第 1 步：出题 |
+| `scripts/learn_rules.py` | 选训练轨迹（`select`）、读成小本子（`read`）；另有统计/LLM 学前提表的旧路线（`propose`/`verify`） |
+| `scripts/check_checklist.py` | 第 2 步：答题（`ask`）和打分（`score`） |
+| `scripts/run_route1.sh`、`scripts/run_arm35.sh`、`scripts/run_qwen_plan2.sh` | 运行脚本 |
+| `data/learned/` | 各版清单、人挑的先导清单 |
+
+### 还没做的
+
+- ReAct 在这 35 局上的重跑基线（35 局是"ReAct 跑一次输了"选出来的，ReAct 重跑也能赢回一部分）。
+- 用 Jev 的正式第 2 步（读到一半暂停了，可续跑）。
+- 第二个环境（ScienceWorld / WebShop）上验证。
+
 ## 当前方法：依赖图回溯（`react_dep_graph`）
 
 **一句话：** agent 是标准 ReAct（同一个 qwen3.5-9b、同一个提示词，不训练）；旁边一段程序把每一步建成一张依赖图（每个动作依赖哪些信念、每个信念有没有游戏回复做证据）。失败时沿图往回走，找到最早那个没有证据的假设，告诉 agent，并且不再执行依赖它的动作。
