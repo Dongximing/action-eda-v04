@@ -722,7 +722,10 @@ DEP_OFF = {"react_dep_noname": {"name"}, "react_dep_nodone": {"done"}, "react_de
 # against the record (supported / contradicted / no evidence) instead of a name comparison (ClaimGraph).
 # react_dep_generic: a graph from game-independent signals only (scripts/dep_graph_generic.py): entities named in a
 #   command, effect = the reply mentions one of them; points at the earliest step the failed command builds on.
-DEP_ARMS = ("react_dep", "react_dep_graph", *DEP_OFF, "react_dep_jev", "react_dep_claim", "react_dep_generic")
+# react_dep_spec: react_dep_graph whose rules come from a checklist the agent model writes once per game from the task
+#   and the room (one worked example from valid_seen; checklist_graph/), checked by code,
+#   corrected from the game's feedback within the episode; holds capped at 3 per command (after ECLoop, 2607.28815).
+DEP_ARMS = ("react_dep", "react_dep_graph", *DEP_OFF, "react_dep_jev", "react_dep_claim", "react_dep_generic", "react_dep_spec")
 REACT_STD_STOP = ["\nObservation:", "\nTask:", "\n---"]          # MPO agents/base.py
 REACT_STD_ERROR = "Observation: Error Input. Your input must contains 'Action: '"   # MPO envs/alfworld_env.py
 
@@ -1352,7 +1355,20 @@ def play(job: dict) -> dict:
             def dep_catch_up(v):   # feed the controller every record it has not seen: the command run and its feedback
                 if dep["graph"] is None:
                     from dep_graph import DepGraph
-                    if arm == "react_dep_generic":
+                    if arm == "react_dep_spec":
+                        sys.path.insert(0, str(ROOT / "checklist_graph"))
+                        from dep_graph_spec import SpecGraph
+                        from spec_offline import example_turns, opening_of
+                        from spec_rules import SPEC_SYSTEM, parse_spec
+                        room = opening_of(v)
+                        spec_msgs = [{"role": "system", "content": SPEC_SYSTEM}, *example_turns(1),
+                                     {"role": "user", "content": f"Room: {room}\nTask: {v['task']}"}]
+                        raw = book.ask(arm, "qwen", "spec-write", [spec_msgs], actor,
+                                       lambda: stateact_call(actor, spec_msgs, max_tokens=800, stop=[]))
+                        spec, dropped_items = parse_spec(raw, v["task"], room)
+                        dep["spec"] = {"raw": raw, "spec": spec, "dropped": [[str(x), w] for x, w in dropped_items]}
+                        dep["graph"] = SpecGraph(v["task"], v["history"][0]["observation"], spec)
+                    elif arm == "react_dep_generic":
                         from dep_graph_generic import GenericGraph
                         dep["graph"] = GenericGraph(v["task"], v["history"][0]["observation"])
                     elif arm == "react_dep_claim":
@@ -1528,7 +1544,9 @@ def play(job: dict) -> dict:
                                     "events": dep["graph"].events if dep["graph"] else [],
                                     "pointed_step": {str(k): v for k, v in sorted(dep["pointed"].items())},
                                     "hops": dep["graph"].hops if dep["graph"] else None,
-                                    "off": sorted(dep["graph"].off) if dep["graph"] else []}} if arm in (*DEP_ARMS, *PTR_ARMS) else {}),
+                                    "off": sorted(dep["graph"].off) if dep["graph"] else [],
+                                    **({"spec_written": dep.get("spec"), "spec_final": dep["graph"].snapshot_spec()}
+                                       if arm == "react_dep_spec" and dep["graph"] else {})}} if arm in (*DEP_ARMS, *PTR_ARMS) else {}),
                   **({"vbl": {"events": vbl.events, "controller_calls": vbl.calls, "buffer": vbl.buffer,
                               "focus": {str(k): t for k, t in sorted(vbl.focus.items())}}} if arm == "vbl" and vbl else {}),
                   "hints_shown": sum(not A.succeeded(h["observation"]) for h in hist[1:]) if arm == "hint" else 0,
@@ -1632,6 +1650,7 @@ LABEL = {"d1": "D1", "t0": "T0 (rule tracker)", "hint": "failure hint", "mw": "M
          "react_dep_jev_t1536": "DEPENDENCY GRAPH read by Jev (no game rules, no name comparison)",
          "react_dep_claim_t1536": "DEPENDENCY GRAPH + Jev verifies object claims (no name comparison)",
          "react_dep_generic_t1536": "GENERIC DEPENDENCY GRAPH (entities + effect only, no game rules)",
+         "react_dep_spec_t1536": "DEPENDENCY GRAPH + model-written checklist (1 example), corrected from feedback",
          "reflact_t1536": "REFLACT (ReflAct App. K.1, 1536-token outputs)", "reflact": "REFLACT (ReflAct App. K.1)",
          "vbl_t1536": "VBL (Verify-Backtrack Loop, reimplemented, 1536-token executor)", "vbl": "VBL (reimplemented)",
          "react_ptr_none_t1536": "REACT + 'This failed.' (placebo)", "react_ptr_recent_t1536": "REACT + points at the step before the failure",

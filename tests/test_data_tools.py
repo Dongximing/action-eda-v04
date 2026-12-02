@@ -935,6 +935,84 @@ class TestDepGraph(unittest.TestCase):
         g2.update(2, "take cup 1 from cabinet 1", "You pick up the cup 1 from the cabinet 1.")
         self.assertEqual(g2.completion_deps(3, "move cup 1 to cabinet 1", "You move the cup 1 to the cabinet 1."), [])
 
+class TestSpecGraph(unittest.TestCase):
+    """SpecGraph: DepGraph with checklist rules, hold cap and correction from feedback."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        sys.path.insert(0, str(ROOT / "checklist_graph"))
+
+    def spec(self, move_needs):
+        return {"target": {"object": "cloth", "transform": "clean", "destination": "cabinet", "count": 1},
+                "rules": [{"action": "take", "where": "any", "need": ["at P", "hands_empty"]},
+                          {"action": "move", "where": "any", "need": move_needs},
+                          {"action": "clean", "where": "any", "need": ["at P", "holding O", "kind O cloth"]},
+                          {"action": "move", "where": "cabinet", "need": ["done clean O", "kind O cloth"]}]}
+
+    def test_wrong_object_from_checklist(self):
+        from dep_graph_spec import SpecGraph
+        g = SpecGraph("clean some cloth and put it in cabinet.", "You are in the middle of a room.", self.spec(["holding O"]))
+        g.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a towel 1.")
+        g.update(2, "take towel 1 from towelholder 1", "You pick up the towel 1 from the towelholder 1.")
+        g.update(3, "go to sinkbasin 1", "You arrive at sinkbasin 1. On the sinkbasin 1, you see nothing.")
+        g.update(4, "clean towel 1 with sinkbasin 1", "Nothing happens.")
+        note = g.after(4, "clean towel 1 with sinkbasin 1", "Nothing happens.", True)
+        self.assertIn("towel 1 is the cloth the task asks for", note)
+
+    def test_learns_missed_condition_and_drops_unneeded(self):
+        from dep_graph_spec import SpecGraph
+        g = SpecGraph("put a clean cloth in cabinet.", "", self.spec(["holding O", "hands_empty"]))
+        g.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a cloth 1.")
+        g.update(2, "take cloth 1 from towelholder 1", "You pick up the cloth 1 from the towelholder 1.")
+        # "move needs hands_empty" is wrong: held three times, then let through; it works, so it is dropped
+        for t in (3, 4, 5):
+            self.assertIsNotNone(g.before(t, "move cloth 1 to towelholder 1"))
+        self.assertIsNone(g.before(6, "move cloth 1 to towelholder 1"))
+        g.update(6, "move cloth 1 to towelholder 1", "You move the cloth 1 to the towelholder 1.")
+        self.assertIn("hands_empty", g.dropped["move"])
+        g.update(7, "take cloth 1 from towelholder 1", "You pick up the cloth 1 from the towelholder 1.")
+        # the checklist misses "move needs at P": a failed move while its conditions held teaches it
+        g.update(8, "go to sidetable 1", "You arrive at sidetable 1. On the sidetable 1, you see nothing.")
+        g.update(9, "move cloth 1 to drawer 1", "Nothing happens.")
+        g.after(9, "move cloth 1 to drawer 1", "Nothing happens.", True)
+        self.assertEqual(g.learned["move"], {"at P"})   # false now, true when the move worked at step 6
+        self.assertIn(("at", "drawer 1"), g.deps("move cloth 1 to drawer 1"))
+        g.update(10, "go to drawer 1", "You arrive at drawer 1. The drawer 1 is open. In it, you see nothing.")
+        g.update(11, "move cloth 1 to drawer 1", "You move the cloth 1 to the drawer 1.")
+        self.assertEqual(g.learned["move"], {"at P"})   # true when it worked: kept
+        g2 = SpecGraph("put a clean cloth in cabinet.", "", self.spec(["holding O"]))
+        g2.update(1, "go to towelholder 1", "You arrive at towelholder 1. On the towelholder 1, you see a cloth 1.")
+        g2.update(2, "take cloth 1 from towelholder 1", "You pick up the cloth 1 from the towelholder 1.")
+        g2.update(3, "go to sidetable 1", "You arrive at sidetable 1. On the sidetable 1, you see nothing.")
+        g2.update(4, "move cloth 1 to drawer 1", "Nothing happens.")
+        g2.after(4, "move cloth 1 to drawer 1", "Nothing happens.", True)
+        self.assertEqual(g2.learned["move"], {"at P"})
+        g2.update(5, "go to drawer 1", "You arrive at drawer 1. The drawer 1 is open. In it, you see nothing.")
+        self.assertIn(("at", "drawer 1"), g2.deps("move cloth 1 to drawer 1"))
+
+
+class TestSpecRules(unittest.TestCase):
+    """Model-written checklists: parsing, filtering and checking."""
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        sys.path.insert(0, str(ROOT / "checklist_graph"))
+
+    def test_parse_filters_and_checks(self):
+        from spec_rules import parse_spec, unmet
+        task, room = "clean some cloth and put it in cabinet.", "You see a cabinet 1, a sinkbasin 1, a towelholder 1."
+        raw = ('Sure: {"target": {"object": "cloth"}, "rules": ['
+               '{"action": "Take", "where": "any", "need": ["At P", "hands_empty", "agent is near"]},'
+               '{"action": "put", "where": "cabinet 1", "need": ["done clean o", "kind O cloth", "kind O spaceship"]},'
+               '{"action": "fly", "need": ["at P"]}]}')
+        spec, dropped = parse_spec(raw, task, room)
+        self.assertEqual(spec["rules"], [{"action": "take", "where": "any", "need": ["at P", "hands_empty"]},
+                                         {"action": "move", "where": "cabinet", "need": ["done clean O", "kind O cloth"]}])
+        self.assertEqual(len(dropped), 3)
+        st = {"at": "towelholder 1", "holding": "towel 1", "closed": set(), "done": {}}
+        self.assertEqual(unmet(spec, "move towel 1 to cabinet 1", st), ["done clean O", "kind O cloth"])
+        self.assertEqual(unmet(spec, "move towel 1 to sinkbasin 1", st), [])       # rule is for the cabinet only
+        self.assertEqual(unmet(spec, "take cloth 1 from towelholder 1", st), ["hands_empty"])
+
+
 class TestVBL(unittest.TestCase):
     """VBL controller (scripts/vbl.py) with a scripted model."""
     def setUp(self):

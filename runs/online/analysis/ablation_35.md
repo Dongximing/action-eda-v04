@@ -71,3 +71,29 @@ On the 9 games it is at the level of a ReAct rerun and the placebo: no measurabl
 - The repeat block is unsound for commands whose outcome depends on where the agent is: u124 "go to countertop 3"
   failed once (already there), was then blocked after the agent had walked away; "take peppershaker 2" (hands full)
   was blocked five times with no reason given. The agent is an entity of every command; the block ignores it.
+
+## react_dep_spec: rules from a checklist the agent model writes once per game (35 lost games, fresh run)
+
+react_dep_graph with DepGraph's hand rules replaced by a checklist Qwen3.5-9B writes at the start of each game from
+the task and the room (one worked example from valid_seen, checklist_graph/spec_rules.py), checked by code, corrected from the
+game's feedback within the episode (checklist_graph/dep_graph_spec.py), holds capped at 3 per command (after ECLoop,
+arXiv 2607.28815). Offline quality of these checklists: runs/online/analysis/spec_check_qwen_shot.md (checklist_graph/spec_offline.py).
+Result folder: `runs/online/fresh_react_dep_spec`.
+
+| arm | won / 35 |
+|---|---|
+| full react_dep_graph (hand rules) | 33 |
+| **react_dep_spec (model-written checklist)** | **33** |
+| state-only | 30 |
+| no-name | 28 |
+| react_dep_claim | 23 |
+| react_dep_generic | 18 |
+
+- Wins every game the full method wins except u007 and u111, and wins u042 and u049 (u049 is lost by every other arm).
+- u007 (look at bowl under the desklamp): the checklist says "use needs holding O, kind O desklamp" (hold the lamp);
+  the agent keeps trying to take the desklamp. A wrong model-written rule the feedback did not correct in time.
+- u111: the agent's own output degenerates ("take mug 2 from countertop 1 Action: take mug 2 ...", repeated); not
+  the controller.
+- Corrections within episodes (35 games): learned move/at P (2), move/holding O (2), use/at P (2), take/at P (1);
+  dropped use/at P (1), use/holding O (1); one let-through.
+- One run per arm: run-to-run variation of the API at temperature 0 is a few games on 35 (see the 9-game reruns).

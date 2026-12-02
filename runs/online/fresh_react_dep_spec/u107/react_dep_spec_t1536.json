@@ -1,0 +1,319 @@
+{
+  "id": "u107",
+  "family": "pick_heat_then_place_in_recep",
+  "game": "pick_heat_then_place_in_recep-Mug-None-Cabinet-10/trial_T20190909_021100_341887/game.tw-pddl",
+  "task": "put a hot mug in cabinet.",
+  "arm": "react_dep_spec_t1536",
+  "won": true,
+  "steps": 13,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a cabinet 6, a cabinet 5, a cabinet 4, a cabinet 3, a cabinet 2, a cabinet 1, a coffeemachine 1, a countertop 3, a countertop 2, a countertop 1, a drawer 3, a drawer 2, a drawer 1, a fridge 1, a garbagecan 1, a microwave 1, a shelf 3, a shelf 2, a shelf 1, a sinkbasin 1, a stoveburner 4, a stoveburner 3, a stoveburner 2, a stoveburner 1, and a toaster 1."
+    },
+    {
+      "id": "r1",
+      "action": "open fridge 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r2",
+      "action": "go to fridge 1",
+      "observation": "You arrive at fridge 1. The fridge 1 is closed."
+    },
+    {
+      "id": "r3",
+      "action": "open fridge 1",
+      "observation": "You open the fridge 1. The fridge 1 is open. In it, you see a apple 1, a lettuce 1, a pan 1, a plate 3, a potato 1, and a tomato 1."
+    },
+    {
+      "id": "r4",
+      "action": "go to countertop 1",
+      "observation": "You arrive at countertop 1. On the countertop 1, you see a mug 3."
+    },
+    {
+      "id": "r5",
+      "action": "go to stoveburner 1",
+      "observation": "You arrive at stoveburner 1. On the stoveburner 1, you see a pot 1."
+    },
+    {
+      "id": "r6",
+      "action": "take mug 3 from countertop 1",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r7",
+      "action": "go to countertop 1",
+      "observation": "You arrive at countertop 1. On the countertop 1, you see a mug 3."
+    },
+    {
+      "id": "r8",
+      "action": "take mug 3 from countertop 1",
+      "observation": "You pick up the mug 3 from the countertop 1."
+    },
+    {
+      "id": "r9",
+      "action": "go to microwave 1",
+      "observation": "You arrive at microwave 1. The microwave 1 is closed."
+    },
+    {
+      "id": "r10",
+      "action": "open microwave 1",
+      "observation": "You open the microwave 1. The microwave 1 is open. In it, you see nothing."
+    },
+    {
+      "id": "r11",
+      "action": "heat mug 3 with microwave 1",
+      "observation": "You heat the mug 3 using the microwave 1."
+    },
+    {
+      "id": "r12",
+      "action": "go to cabinet 1",
+      "observation": "You arrive at cabinet 1. On the cabinet 1, you see a dishsponge 1, a plate 1, and a soapbottle 1."
+    },
+    {
+      "id": "r13",
+      "action": "move mug 3 to cabinet 1",
+      "observation": "You move the mug 3 to the cabinet 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: The task is to put a hot mug in a cabinet. First, I need to find a mug and heat it. Mugs are commonly found in the fridge, cabinets, or on countertops. I will start by checking the fridge 1 to see if there is a mug there.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: The previous action \"open fridge 1\" failed because I am not currently at the fridge. I need to move to the fridge first before I can interact with it. I will go to the fridge 1.\nAction: go to fridge 1",
+      "action": "go to fridge 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: I have arrived at fridge 1, which is closed. Since mugs are often stored in the fridge, I should open it to check for a mug.\nAction: open fridge 1",
+      "action": "open fridge 1"
+    },
+    {
+      "step": 3,
+      "output": "Thought: I checked the fridge 1, but there is no mug inside (only apple, lettuce, pan, plate, potato, and tomato). I need to find a mug elsewhere. Mugs are commonly found on countertops or in cabinets. I will check the countertops first. I'll start by going to countertop 1.\nAction: go to countertop 1",
+      "action": "go to countertop 1"
+    },
+    {
+      "step": 4,
+      "output": "Thought: I found a mug 3 on countertop 1. The task requires a \"hot mug\". I need to heat this mug first. I can use the stoveburner or the microwave to heat it. I will go to the stoveburner 1 to heat the mug.\nAction: go to stoveburner 1",
+      "action": "go to stoveburner 1"
+    },
+    {
+      "step": 5,
+      "output": "Thought: I am at stoveburner 1, but I need to heat the mug 3 I found on countertop 1. I cannot heat an object that I am not currently holding or interacting with directly from my current location without moving it. However, looking at the available actions, I don't see a \"take\" action for the stoveburner itself, but I do have \"heat obj with recep\". Usually, to heat something on a stove, the object needs to be placed on it. But I don't have a \"put obj on stoveburner\" action. Let me re-evaluate. I have \"heat obj with recep\". Can I heat the mug with the stoveburner? The action list says \"heat obj with recep\". If I assume the mug is the object and stoveburner is the receptacle, I might need to be at the stoveburner. But I haven't picked up the mug. Wait, the example showed \"heat egg 2 with microwave 1\" after taking the egg. It didn't explicitly show putting the egg *into* the microwave, but microwaves usually require the object inside. Stoveburners require the object on top. Since I don't have a \"put on stoveburner\" action, maybe I should check if I can heat it directly or if I missed a step. Let's look at the actions again: 1. go, 2. take, 3. put in/on, 4. open, 5. close, 6. use, 7. clean, 8. heat, 9. cool. There is no \"put on stoveburner\". This is tricky. Perhaps I should try to \"heat mug 3 with stoveburner 1\" directly? Or maybe I need to \"take\" the mug first? The action list has \"take obj from [recep]\". I can \"take mug 3 from countertop 1\". Let's do that first. Once I have the mug, I can try to heat it. But where? Microwave? The microwave is a better candidate for heating a mug without needing a specific \"put on\" action if the system allows \"heat with\". Let's go back to countertop 1 to take the mug.\nAction: take mug 3 from countertop 1",
+      "action": "take mug 3 from countertop 1"
+    },
+    {
+      "step": 6,
+      "output": "Thought: I am currently at stoveburner 1, but I need to take the mug 3 which is located on countertop 1. I must first move to countertop 1 to perform the \"take\" action.\nAction: go to countertop 1",
+      "action": "go to countertop 1"
+    },
+    {
+      "step": 7,
+      "output": "Thought: I am now at countertop 1 and can see the mug 3. The next step is to pick it up so I can heat it.\nAction: take mug 3 from countertop 1",
+      "action": "take mug 3 from countertop 1"
+    },
+    {
+      "step": 8,
+      "output": "Thought: I have successfully picked up the mug 3. Now I need to heat it to make it a \"hot mug\". I can use either the microwave 1 or the stoveburner 1. In the previous attempt, I went to the stoveburner but didn't take the mug. Now that I have the mug, I should try to heat it. The microwave is often a safer bet for heating mugs in these environments if \"put in\" isn't explicitly required for the \"heat\" action, or I can try the stoveburner. Let's try heating the mug with the microwave 1 first, as it's a common way to heat items in this simulation. I need to go to the microwave first.\nAction: go to microwave 1",
+      "action": "go to microwave 1"
+    },
+    {
+      "step": 9,
+      "output": "Thought: I am at microwave 1, which is closed. To heat the mug 3 I am holding, I need to open the microwave first.\nAction: open microwave 1",
+      "action": "open microwave 1"
+    },
+    {
+      "step": 10,
+      "output": "Thought: I am at microwave 1, which is open. I have the mug 3 in my hand. The task is to heat the mug. In the example provided, the agent used \"heat obj with recep\" directly after going to the receptacle, without explicitly showing a \"put\" action inside the microwave first. I will try to heat the mug 3 with the microwave 1 directly.\nAction: heat mug 3 with microwave 1",
+      "action": "heat mug 3 with microwave 1"
+    },
+    {
+      "step": 11,
+      "output": "Thought: I have successfully heated the mug 3 with the microwave 1. The task now requires me to put this hot mug in a cabinet. I need to find a cabinet. Looking at the available objects, there are cabinets 1 through 6. I will go to cabinet 1 to place the mug inside.\nAction: go to cabinet 1",
+      "action": "go to cabinet 1"
+    },
+    {
+      "step": 12,
+      "output": "Thought: I am at cabinet 1 and have the hot mug 3. The task is to put the hot mug in a cabinet. I see items on the cabinet surface, but I need to put the mug *in* the cabinet. I will attempt to put the mug 3 in/on cabinet 1.\nAction: put mug 3 in/on cabinet 1",
+      "action": "move mug 3 to cabinet 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {
+      "1": "This failed. It needs \"you are at fridge 1\", which no feedback supports: you have not gone anywhere yet.",
+      "6": "This failed. It needs \"you are at countertop 1\", which no feedback supports: the last place you arrived at is stoveburner 1 (step 5)."
+    },
+    "blocked": {},
+    "events": [
+      {
+        "step": 1,
+        "type": "culprit",
+        "belief": "you are at fridge 1",
+        "level": "unsupported",
+        "formed": 1,
+        "hops": 1
+      },
+      {
+        "step": 6,
+        "type": "culprit",
+        "belief": "you are at countertop 1",
+        "level": "unsupported",
+        "formed": 6,
+        "hops": 1
+      }
+    ],
+    "pointed_step": {},
+    "hops": null,
+    "off": [],
+    "spec_written": {
+      "raw": "{\"target\": {\"object\": \"mug\", \"transform\": \"heat\", \"destination\": \"cabinet\", \"light\": \"\"}, \"rules\": [{\"action\": \"take\", \"where\": \"any\", \"need\": [\"at P\", \"hands_empty\"]}, {\"action\": \"open\", \"where\": \"any\", \"need\": [\"at P\"]}, {\"action\": \"move\", \"where\": \"any\", \"need\": [\"at P\", \"holding O\", \"open P\"]}, {\"action\": \"heat\", \"where\": \"any\", \"need\": [\"at P\", \"holding O\", \"kind O mug\"]}, {\"action\": \"move\", \"where\": \"cabinet\", \"need\": [\"at P\", \"holding O\", \"kind O mug\", \"done heat O\"]}]}",
+      "spec": {
+        "target": {
+          "object": "mug",
+          "transform": "heat",
+          "destination": "cabinet",
+          "light": ""
+        },
+        "rules": [
+          {
+            "action": "take",
+            "where": "any",
+            "need": [
+              "at P",
+              "hands_empty"
+            ]
+          },
+          {
+            "action": "open",
+            "where": "any",
+            "need": [
+              "at P"
+            ]
+          },
+          {
+            "action": "move",
+            "where": "any",
+            "need": [
+              "at P",
+              "holding O",
+              "open P"
+            ]
+          },
+          {
+            "action": "heat",
+            "where": "any",
+            "need": [
+              "at P",
+              "holding O",
+              "kind O mug"
+            ]
+          },
+          {
+            "action": "move",
+            "where": "cabinet",
+            "need": [
+              "at P",
+              "done heat O",
+              "holding O",
+              "kind O mug"
+            ]
+          }
+        ]
+      },
+      "dropped": []
+    },
+    "spec_final": {
+      "spec": {
+        "target": {
+          "object": "mug",
+          "transform": "heat",
+          "destination": "cabinet",
+          "light": ""
+        },
+        "rules": [
+          {
+            "action": "take",
+            "where": "any",
+            "need": [
+              "at P",
+              "hands_empty"
+            ]
+          },
+          {
+            "action": "open",
+            "where": "any",
+            "need": [
+              "at P"
+            ]
+          },
+          {
+            "action": "move",
+            "where": "any",
+            "need": [
+              "at P",
+              "holding O",
+              "open P"
+            ]
+          },
+          {
+            "action": "heat",
+            "where": "any",
+            "need": [
+              "at P",
+              "holding O",
+              "kind O mug"
+            ]
+          },
+          {
+            "action": "move",
+            "where": "cabinet",
+            "need": [
+              "at P",
+              "done heat O",
+              "holding O",
+              "kind O mug"
+            ]
+          }
+        ]
+      },
+      "learned": {},
+      "dropped": {},
+      "events": []
+    }
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 14,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 21.2
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": []
+  }
+}

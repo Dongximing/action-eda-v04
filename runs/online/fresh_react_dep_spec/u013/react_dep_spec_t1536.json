@@ -1,0 +1,204 @@
+{
+  "id": "u013",
+  "family": "look_at_obj_in_light",
+  "game": "look_at_obj_in_light-Mug-None-DeskLamp-308/trial_T20190908_161733_213242/game.tw-pddl",
+  "task": "look at mug under the desklamp.",
+  "arm": "react_dep_spec_t1536",
+  "won": true,
+  "steps": 10,
+  "end": "success",
+  "baseline_won": null,
+  "baseline_steps": null,
+  "baseline_source": "none (--no-baseline)",
+  "diverged_from_baseline_at": null,
+  "history": [
+    {
+      "id": "r0",
+      "action": "reset",
+      "observation": "-= Welcome to TextWorld, ALFRED! =-\n\nYou are in the middle of a room. Looking quickly around you, you see a bed 1, a desk 2, a desk 1, a drawer 6, a drawer 5, a drawer 4, a drawer 3, a drawer 2, a drawer 1, a garbagecan 1, a laundryhamper 1, a safe 1, a shelf 6, a shelf 5, a shelf 4, a shelf 3, a shelf 2, and a shelf 1."
+    },
+    {
+      "id": "r1",
+      "action": "go to drawer 1",
+      "observation": "You arrive at drawer 1. The drawer 1 is closed."
+    },
+    {
+      "id": "r2",
+      "action": "open drawer 1",
+      "observation": "You open the drawer 1. The drawer 1 is open. In it, you see a creditcard 2."
+    },
+    {
+      "id": "r3",
+      "action": "go to drawer 2",
+      "observation": "You arrive at drawer 2. On the drawer 2, you see a cd 1."
+    },
+    {
+      "id": "r4",
+      "action": "open drawer 2",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r5",
+      "action": "go to drawer 3",
+      "observation": "Nothing happens."
+    },
+    {
+      "id": "r6",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a creditcard 1, a desklamp 1, a laptop 1, a pencil 2, and a pencil 1."
+    },
+    {
+      "id": "r7",
+      "action": "go to desk 2",
+      "observation": "You arrive at desk 2. On the desk 2, you see a alarmclock 1, a book 2, a bowl 1, a cd 2, and a mug 3."
+    },
+    {
+      "id": "r8",
+      "action": "take mug 3 from desk 2",
+      "observation": "You pick up the mug 3 from the desk 2."
+    },
+    {
+      "id": "r9",
+      "action": "go to desk 1",
+      "observation": "You arrive at desk 1. On the desk 1, you see a creditcard 1, a desklamp 1, a laptop 1, a pencil 2, and a pencil 1."
+    },
+    {
+      "id": "r10",
+      "action": "use desklamp 1",
+      "observation": "You turn on the desklamp 1."
+    }
+  ],
+  "decisions": [],
+  "place_lists": [
+    {
+      "step": 0,
+      "output": "Thought: To solve the task, I need to find a mug and a desklamp. A mug is likely to be in drawers, desks, shelves, or on the bed. A desklamp is likely to be on a desk or a sidetable. I will start by searching for the mug. I'll check the drawers first, starting with drawer 1.\nAction: go to drawer 1",
+      "action": "go to drawer 1"
+    },
+    {
+      "step": 1,
+      "output": "Thought: Drawer 1 is closed, so I need to open it to see if there is a mug inside.\nAction: open drawer 1",
+      "action": "open drawer 1"
+    },
+    {
+      "step": 2,
+      "output": "Thought: Drawer 1 contains a creditcard, not a mug. I need to continue searching for the mug in other locations. I will check drawer 2 next.\nAction: go to drawer 2",
+      "action": "go to drawer 2"
+    },
+    {
+      "step": 3,
+      "output": "Thought: Drawer 2 is closed and contains a cd on top, but no mug inside. I need to open it to check the contents.\nAction: open drawer 2",
+      "action": "open drawer 2"
+    },
+    {
+      "step": 4,
+      "output": "Thought: The action \"open drawer 2\" resulted in \"Nothing happened\", which suggests that either the drawer is already open or the action is invalid in this context. Since the previous observation said \"On the drawer 2, you see a cd 1\", it implies the drawer is closed and accessible, but perhaps the system doesn't allow opening it directly or it's a different type of container. However, looking at the available actions, \"open drawer 2\" is the logical step if it's closed. If it failed, maybe I should try to interact with the object on top or check another drawer. Let's try drawer 3 next to find the mug, as searching sequentially is efficient.\nAction: go to drawer 3",
+      "action": "go to drawer 3"
+    },
+    {
+      "step": 5,
+      "output": "Thought: The action \"go to drawer 3\" resulted in \"Nothing happened\", which is strange since I was at drawer 2. This might indicate a state issue or that I need to be more specific. However, looking back, I successfully opened drawer 1. Drawer 2 and 3 seem to be problematic or perhaps I misinterpreted the \"go to\" action for closed drawers that don't yield immediate feedback until opened. Let's try a different approach. I will go to desk 1, as mugs are often found on desks, and also check for a desklamp there.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 6,
+      "output": "Thought: I found a desklamp 1 on desk 1, but no mug. The task requires looking at a mug under the desklamp. I need to find a mug first. Mugs are often found in drawers, on shelves, or on desks. Since desk 1 didn't have a mug, I will check desk 2 next, as it's another likely location for kitchen items like mugs.\nAction: go to desk 2",
+      "action": "go to desk 2"
+    },
+    {
+      "step": 7,
+      "output": "Thought: I found a mug 3 on desk 2. I also found a desklamp 1 on desk 1 earlier. The task is to look at the mug under the desklamp. I need to move the mug to be under the desklamp. However, the available actions don't include \"move obj\". Let's re-read the task: \"look at mug under the desklamp\". This might mean I need to use the desklamp on the mug, or perhaps the mug is already under it? No, the mug is on desk 2 and the desklamp is on desk 1. Wait, maybe I need to take the mug and put it somewhere? Or maybe \"look at\" implies using the desklamp on the mug? Let's check the actions again. \"use obj\" is available. If I use the desklamp on the mug, does that count as looking at it under the desklamp? Or maybe I need to take the mug and put it on the desk with the desklamp? But I can't move objects between desks directly. Let's try to \"use\" the desklamp on the mug. But the desklamp is on desk 1 and the mug is on desk 2. I can't use an object on a different location unless I take it. Let's take the mug first.\nAction: take mug 3 from desk 2",
+      "action": "take mug 3 from desk 2"
+    },
+    {
+      "step": 8,
+      "output": "Thought: I have picked up the mug 3. The desklamp 1 is on desk 1. The task is to \"look at mug under the desklamp\". Since I am holding the mug and the desklamp is on desk 1, I should go to desk 1 to place the mug under the desklamp or simply be in the same location to perform the action. However, the available actions don't include \"put obj on desk\". Let's re-evaluate. Maybe I need to use the desklamp on the mug? But the desklamp is on desk 1 and I am holding the mug. If I go to desk 1, I can put the mug down (if that's an implicit action of being there) or use the desklamp. Wait, the action list has \"use obj\". If I use the desklamp, does it affect the mug? Or maybe I need to put the mug on the desk first? But there is no \"put obj on desk\" action. Let's look at the actions again: \"put obj in/on recep\". Is a desk a receptacle? Usually, desks are not listed as receptacles in these environments unless specified. Receptacles are usually drawers, shelves, etc. Let's try to go to desk 1 first to see if I can interact with the desklamp there while holding the mug, or if the environment allows me to place the mug there implicitly. Actually, the most logical step to \"look at mug under the desklamp\" is to have the mug under the desklamp. Since I can't explicitly \"put\" it on the desk, maybe I need to use the desklamp on the mug? But I need to be at the location of the desklamp. Let's go to desk 1.\nAction: go to desk 1",
+      "action": "go to desk 1"
+    },
+    {
+      "step": 9,
+      "output": "Thought: I am now at desk 1 with the mug 3 in my hand. The desklamp 1 is also on desk 1. The task is to \"look at mug under the desklamp\". Since I cannot explicitly \"put\" the mug on the desk using the available actions (only \"put obj in/on recep\", and a desk might not be considered a receptacle here, or the action might not be needed if I just need to interact), I should try to use the desklamp. The action \"use obj\" might activate the desklamp, and if I am holding the mug or if the environment interprets my presence and the object I'm holding as being \"under\" the lamp, this might satisfy the condition. Alternatively, maybe I need to put the mug in a receptacle? No, the goal is specifically \"under the desklamp\". Let's try using the desklamp. If that doesn't work, I might need to check if there's a way to place the mug. But first, let's try using the desklamp.\nAction: use desklamp 1",
+      "action": "use desklamp 1"
+    }
+  ],
+  "dep_graph": {
+    "notes": {},
+    "blocked": {},
+    "events": [],
+    "pointed_step": {},
+    "hops": null,
+    "off": [],
+    "spec_written": {
+      "raw": "{\"target\": {\"object\": \"mug\", \"transform\": \"none\", \"destination\": \"\", \"count\": 1, \"light\": \"desklamp\"}, \"rules\": [{\"action\": \"use\", \"where\": \"desklamp\", \"need\": [\"at P\", \"kind P desklamp\"]}]}",
+      "spec": {
+        "target": {
+          "object": "mug",
+          "transform": "none",
+          "destination": "",
+          "count": 1,
+          "light": "desklamp"
+        },
+        "rules": [
+          {
+            "action": "use",
+            "where": "desklamp",
+            "need": [
+              "at P"
+            ]
+          }
+        ]
+      },
+      "dropped": [
+        [
+          "kind P desklamp",
+          "condition outside the vocabulary"
+        ]
+      ]
+    },
+    "spec_final": {
+      "spec": {
+        "target": {
+          "object": "mug",
+          "transform": "none",
+          "destination": "",
+          "count": 1,
+          "light": "desklamp"
+        },
+        "rules": [
+          {
+            "action": "use",
+            "where": "desklamp",
+            "need": [
+              "at P"
+            ]
+          }
+        ]
+      },
+      "learned": {},
+      "dropped": {},
+      "events": []
+    }
+  },
+  "hints_shown": 0,
+  "usage": {
+    "judge": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "new_actor_requests": 11,
+    "jev": {
+      "calls": 0,
+      "cache_hits": 0
+    },
+    "seconds": 19.0
+  },
+  "config": {
+    "max_revisions": 1,
+    "max_steps": 50,
+    "route": "parasail",
+    "agent": "standard ReAct (as react_std) + dependency-graph controller (scripts/dep_graph.py)",
+    "examples": "data/fewshot/mpo/alfworld_icl.json @5529eca",
+    "culprit_search": "multi-hop walk over the graph",
+    "switched_off": []
+  }
+}
